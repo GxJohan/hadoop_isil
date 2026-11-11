@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<!-- ABOUTME: Guía de la Semana 11 (ecosistema Hadoop): Apache Hive sobre HDFS con el dataset de ventas de la Semana 10. -->
+<!-- ABOUTME: Comandos docker en una sola línea con comillas dobles para CMD, PowerShell, macOS y Ubuntu; resultados validados. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 11 - Ecosistema Hadoop: Apache Hive</title>
+  <style>
+    :root {
+      --bg: #f4fbff;
+      --primary: #00a6d6;
+      --primary-dark: #0077a3;
+      --primary-soft: #dff6ff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --card: #ffffff;
+      --border: #bfe9f5;
+      --code-bg: #0f172a;
+      --code-text: #e0f2fe;
+      --success: #0f766e;
+      --warning: #b45309;
+      --shadow: 0 18px 45px rgba(0, 119, 163, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(0, 166, 214, 0.15), transparent 28%),
+        radial-gradient(circle at top right, rgba(0, 119, 163, 0.12), transparent 24%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 28%, var(--bg) 100%);
+      font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+      line-height: 1.65;
+    }
+
+    .container {
+      width: min(1000px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 48px 0 32px;
+    }
+
+    .hero__panel,
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(191, 233, 245, 0.95);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero__panel {
+      padding: 34px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin-top: 0;
+      color: #0f3351;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+
+    .subtitle,
+    .section-intro,
+    .muted {
+      color: var(--muted);
+    }
+
+    .hero__badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .logo-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .logo-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fdff 100%);
+    }
+
+    .logo-card img {
+      max-width: 100%;
+      max-height: 72px;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .badge,
+    .context-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quick-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 251, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(191, 233, 245, 0.85);
+    }
+
+    .quick-nav__inner {
+      width: min(1000px, calc(100% - 32px));
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 0;
+    }
+
+    .quick-nav a {
+      text-decoration: none;
+      color: var(--primary-dark);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    main {
+      padding: 28px 0 52px;
+    }
+
+    .stack,
+    .step-list,
+    .mini-grid {
+      display: grid;
+      gap: 22px;
+    }
+
+    .card {
+      padding: 28px;
+    }
+
+    .mini-grid {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .mini-card,
+    .step {
+      padding: 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fdff 100%);
+    }
+
+    .highlight {
+      border-left: 5px solid var(--primary);
+      background: var(--primary-soft);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      color: #0d425c;
+    }
+
+    .warning-box {
+      border-left: 5px solid #f59e0b;
+      background: #fff7ed;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      color: #7c2d12;
+    }
+
+    .step__head {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .step__number {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .step__title {
+      margin: 0;
+      font-size: 1.28rem;
+    }
+
+    .code-block {
+      position: relative;
+      margin: 14px 0 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: var(--code-bg);
+    }
+
+    .code-block__bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.82);
+      border-bottom: 1px solid rgba(224, 242, 254, 0.12);
+    }
+
+    .code-label {
+      color: #bae6fd;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid rgba(224, 242, 254, 0.28);
+      background: rgba(14, 165, 233, 0.18);
+      color: #e0f2fe;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    code,
+    pre {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    .result-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid #bae6fd;
+      background: linear-gradient(180deg, #effbff 0%, #f8feff 100%);
+    }
+
+    .result-box strong {
+      color: var(--success);
+    }
+
+    .plain-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+    }
+
+    .plain-list li {
+      margin-bottom: 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .data-table,
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th {
+      background: var(--primary-soft);
+      color: #0d425c;
+      white-space: nowrap;
+    }
+
+    .data-table td:first-child,
+    .data-table td:nth-child(2) {
+      white-space: nowrap;
+    }
+
+    .result-table th,
+    .result-table td {
+      padding: 6px 12px;
+      text-align: left;
+      border-bottom: 1px solid #cdeaf5;
+    }
+
+    .result-table th {
+      color: #0d425c;
+    }
+
+    .result-table .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    footer {
+      padding: 0 0 36px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 760px) {
+      .hero__panel,
+      .card {
+        padding: 22px;
+      }
+
+      .quick-nav__inner {
+        justify-content: center;
+      }
+
+      .code-block__bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .copy-btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+
+    .eco-today {
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .eco-today h3::after {
+      content: " ← hoy";
+      color: var(--primary-dark);
+      font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+      font-size: 0.9rem;
+    }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .flow__box {
+      flex: 1 1 150px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      text-align: center;
+      font-weight: 700;
+      color: #0d425c;
+    }
+
+    .flow__box small {
+      display: block;
+      margin-top: 4px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .flow__arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 1.3rem;
+    }
+
+    details.solution {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+    }
+
+    details.solution summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    @media (max-width: 760px) {
+      .flow {
+        flex-direction: column;
+      }
+
+      .flow__arrow {
+        transform: rotate(90deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero__panel">
+        <p class="eyebrow">Curso de Big Data - ISIL</p>
+        <h1>Semana 11 - Ecosistema Hadoop: Apache Hive</h1>
+        <p class="subtitle">
+          Hadoop no es solo HDFS y MapReduce: a su alrededor creció un ecosistema de herramientas. Hoy usamos una de ellas,
+          <code>Apache Hive</code>, para consultar con SQL el mismo archivo de la Semana 10
+          (<code>ventas_ecommerce_peru.csv</code>) directamente desde <code>HDFS</code>. Sin datos nuevos: el mismo CSV, otra herramienta.
+        </p>
+        <div class="hero__badges">
+          <span class="badge">Semana 11</span>
+          <span class="badge">Ecosistema Hadoop</span>
+          <span class="badge">Hive + HDFS</span>
+          <span class="badge">Mismo dataset de la Semana 10</span>
+        </div>
+        <div class="logo-strip" aria-label="Logos oficiales">
+          <div class="logo-card">
+            <img
+              src="https://hadoop.apache.org/hadoop-logo.jpg"
+              alt="Logo oficial de Apache Hadoop"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            >
+          </div>
+          <div class="logo-card">
+            <img
+              src="https://apache.org/logos/res/hive/hive.png"
+              alt="Logo oficial de Apache Hive"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="quick-nav" aria-label="Navegación rápida">
+    <div class="quick-nav__inner">
+      <a href="#antes">Antes de empezar</a>
+      <a href="#ecosistema">Ecosistema</a>
+      <a href="#hive">Qué es Hive</a>
+      <a href="#hdfs">Bloque HDFS</a>
+      <a href="#levantar">Levantar Hive</a>
+      <a href="#tabla">Tabla externa</a>
+      <a href="#consultas">Consultas</a>
+      <a href="#interna">Tabla interna</a>
+      <a href="#practica">Práctica</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#errores">Errores comunes</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container stack">
+      <section class="card" id="antes">
+        <h2>Antes de Empezar</h2>
+        <p class="section-intro">
+          Esta semana reutiliza todo lo de la Semana 10: el mismo clúster, el mismo archivo y las mismas consultas de control.
+          Lo único nuevo es Hive.
+        </p>
+        <div class="highlight">
+          <strong>Idea clave:</strong> si en la Semana 10 tus consultas dieron los resultados esperados, hoy deben darte
+          <strong>exactamente los mismos números</strong>, pero calculados por Hive en lugar de Spark.
+        </div>
+        <div class="mini-grid" style="margin-top: 16px;">
+          <article class="mini-card">
+            <h3>Carpeta correcta</h3>
+            <p>Trabaja desde la raíz <code>hadoop_isil</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Archivo requerido</h3>
+            <p>Debe existir <code>ventas_ecommerce_peru.csv</code> (unos 49 MB) en la raíz del proyecto. Es el mismo de la Semana 10. Si no lo tienes:</p>
+            <pre style="background: var(--code-bg); border-radius: 12px;">git pull</pre>
+          </article>
+          <article class="mini-card">
+            <h3>Docker activo</h3>
+            <p>Docker Desktop debe estar levantado antes de ejecutar comandos, con al menos 6 GB de RAM (Docker Desktop, Settings, Resources).</p>
+          </article>
+          <article class="mini-card">
+            <h3>Clúster correcto</h3>
+            <p>Debes usar el entorno de <code>docker-compose.week7.yml</code>, no solo <code>docker-hadoop</code>.</p>
+          </article>
+        </div>
+
+        <h3 style="margin-top: 24px;">Abre la terminal según tu sistema</h3>
+        <p class="muted">
+          Todos los comandos <code>docker</code> de esta guía están escritos en <strong>una sola línea</strong> y con
+          comillas dobles, así que funcionan igual en CMD, PowerShell, macOS y Ubuntu. Solo cambia cómo entras a la carpeta.
+        </p>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Windows - CMD</h3>
+            <p>Abre <strong>Símbolo del sistema</strong> (o la terminal de VS Code) con Docker Desktop encendido.</p>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd /d C:\Users\TU_USUARIO\hadoop_isil</pre>
+          </article>
+          <article class="mini-card">
+            <h3>Windows - PowerShell</h3>
+            <p>Abre <strong>PowerShell</strong> (o la terminal de VS Code) con Docker Desktop encendido.</p>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd C:\Users\TU_USUARIO\hadoop_isil</pre>
+          </article>
+          <article class="mini-card">
+            <h3>macOS</h3>
+            <p>Abre <strong>Terminal</strong> (o la de VS Code) con Docker Desktop encendido.</p>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd ~/hadoop_isil</pre>
+          </article>
+          <article class="mini-card">
+            <h3>Ubuntu</h3>
+            <p>Abre la <strong>Terminal</strong>. Docker Engine debe estar corriendo (<code>sudo systemctl start docker</code>).</p>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd ~/hadoop_isil</pre>
+          </article>
+        </div>
+        <p class="muted">
+          Cambia la ruta por la carpeta donde tú clonaste el proyecto. Para confirmar que estás en el lugar correcto:
+          en CMD usa <code>dir</code>; en PowerShell, macOS y Ubuntu usa <code>ls</code>. Debes ver
+          <code>docker-compose.week7.yml</code> y <code>ventas_ecommerce_peru.csv</code>.
+        </p>
+      </section>
+
+      <section class="card" id="ecosistema">
+        <h2>El Ecosistema Hadoop</h2>
+        <p class="section-intro">
+          Hadoop empezó con dos piezas: HDFS para guardar y MapReduce para procesar. Como escribir MapReduce a mano es
+          trabajoso (lo viste en la Semana 7), aparecieron herramientas que se apoyan en esas piezas y facilitan el trabajo.
+        </p>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>HDFS</h3>
+            <p>Almacenamiento distribuido. Es donde viven los datos de todas las demás herramientas.</p>
+          </article>
+          <article class="mini-card">
+            <h3>YARN</h3>
+            <p>Reparte memoria y CPU del clúster entre los trabajos que se ejecutan.</p>
+          </article>
+          <article class="mini-card">
+            <h3>MapReduce</h3>
+            <p>Procesamiento por lotes en etapas <em>map</em> y <em>reduce</em>. Lo usaste en la Semana 7 con Python.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Spark</h3>
+            <p>Procesamiento en memoria, más rápido que MapReduce. Lo usaste en las Semanas 9 y 10.</p>
+          </article>
+          <article class="mini-card eco-today">
+            <h3>Hive</h3>
+            <p>Data warehouse sobre Hadoop: tablas y consultas SQL sobre archivos que ya están en HDFS.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Pig</h3>
+            <p>Lenguaje de scripts (Pig Latin) para describir transformaciones de datos paso a paso.</p>
+          </article>
+          <article class="mini-card">
+            <h3>HBase</h3>
+            <p>Base de datos NoSQL sobre HDFS para leer y escribir filas sueltas en tiempo real.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Sqoop, Flume, ZooKeeper</h3>
+            <p>Llevar datos desde bases relacionales o logs hacia Hadoop, y coordinar los servicios del clúster.</p>
+          </article>
+        </div>
+
+        <h3 style="margin-top: 24px;">Hive, Pig y HBase en una tabla</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Herramienta</th><th>Cómo se usa</th><th>Para qué sirve</th><th>Ejemplo con nuestra tienda</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Hive</strong></td><td>SQL (HiveQL)</td><td>Analizar grandes volúmenes con consultas de reporte.</td><td>Ingresos por categoría de los 3 años.</td></tr>
+              <tr><td><strong>Pig</strong></td><td>Scripts Pig Latin</td><td>Limpiar y transformar datos en varios pasos (ETL).</td><td>Filtrar pedidos cancelados y dejar un CSV limpio.</td></tr>
+              <tr><td><strong>HBase</strong></td><td>API clave-valor</td><td>Consultar o actualizar un registro puntual en milisegundos.</td><td>Ver al instante el estado del pedido 1000001.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="highlight" style="margin-top: 16px;">
+          <strong>¿Por qué Hive hoy?</strong> Porque ya sabes SQL y ya tienes los datos en HDFS. Hive es la forma más directa de
+          ver que una herramienta del ecosistema trabaja <strong>encima</strong> de HDFS, sin mover ni copiar el archivo.
+        </div>
+      </section>
+
+      <section class="card" id="hive">
+        <h2>Qué es Hive y Cómo Funciona</h2>
+        <p class="section-intro">
+          Hive permite tratar archivos de HDFS como si fueran tablas de una base de datos. Tú escribes SQL; Hive lo traduce
+          a un trabajo de procesamiento y lo ejecuta sobre los archivos.
+        </p>
+        <div class="flow" aria-label="Flujo de una consulta en Hive">
+          <div class="flow__box">Beeline<small>tú escribes SQL aquí</small></div>
+          <div class="flow__arrow" aria-hidden="true">→</div>
+          <div class="flow__box">HiveServer2<small>traduce el SQL a etapas map y reduce</small></div>
+          <div class="flow__arrow" aria-hidden="true">→</div>
+          <div class="flow__box">Metastore<small>guarda columnas, tipos y ubicación</small></div>
+          <div class="flow__arrow" aria-hidden="true">→</div>
+          <div class="flow__box">HDFS<small>guarda los datos (el CSV)</small></div>
+        </div>
+        <div class="mini-grid" style="margin-top: 16px;">
+          <article class="mini-card">
+            <h3>HiveQL</h3>
+            <p>El SQL de Hive. Casi igual al de Spark SQL: <code>SELECT</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>ORDER BY</code>. Cada sentencia termina en <code>;</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Metastore</h3>
+            <p>El catálogo de Hive: nombre de cada tabla, sus columnas, sus tipos y en qué carpeta de HDFS están sus datos. No guarda los datos.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Schema-on-read</h3>
+            <p>Hive no revisa ni copia el CSV al crear la tabla. Aplica el esquema recién cuando lees (cuando haces un <code>SELECT</code>).</p>
+          </article>
+          <article class="mini-card">
+            <h3>Tabla externa vs interna</h3>
+            <p>Externa: Hive solo apunta a datos que ya existían. Interna: Hive crea y administra los datos. La diferencia se nota al borrarlas.</p>
+          </article>
+        </div>
+
+        <h3 style="margin-top: 24px;">Lo que ya sabes de la Semana 10, comparado</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th></th><th>Spark SQL (Semana 10)</th><th>Hive (Semana 11)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Consola</strong></td><td>PySpark (prompt <code>&gt;&gt;&gt;</code>)</td><td>Beeline (prompt <code>0: jdbc:hive2://...&gt;</code>)</td></tr>
+              <tr><td><strong>Cómo escribes</strong></td><td>SQL dentro de <code>spark.sql("""...""")</code></td><td>SQL directo, terminado en <code>;</code></td></tr>
+              <tr><td><strong>La tabla</strong></td><td>Vista temporal: se pierde al salir de PySpark</td><td>Tabla en el metastore: sigue ahí aunque salgas de Beeline</td></tr>
+              <tr><td><strong>Los datos</strong></td><td>HDFS</td><td>HDFS (el mismo archivo)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="hdfs">
+        <h2>Bloque Base: dejar HDFS listo</h2>
+        <p class="section-intro">
+          Igual que la semana pasada, primero el clúster y los datos. La diferencia: esta vez el CSV va a una carpeta propia para Hive.
+        </p>
+
+        <div class="step-list">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">1</div>
+              <div>
+                <h3 class="step__title">Levantar el entorno Hadoop</h3>
+                <p class="muted">Hazlo desde la raíz <code>hadoop_isil</code>.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comandos</span>
+                <button class="copy-btn" data-copy-target="w11-step1">Copiar</button>
+              </div>
+              <pre id="w11-step1">docker compose -f docker-compose.week7.yml up --build -d
+docker compose -f docker-compose.week7.yml ps</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>namenode</code>, <code>datanode</code>, <code>resourcemanager</code>,
+              <code>nodemanager</code> e <code>historyserver</code> levantados.
+            </div>
+            <p class="muted" style="margin-top: 16px;">
+              Al arrancar, HDFS pasa unos segundos en <strong>modo seguro</strong> (solo lectura) mientras revisa sus bloques.
+              Este comando espera a que termine:
+            </p>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Esperar a HDFS</span>
+                <button class="copy-btn" data-copy-target="w11-step1b">Copiar</button>
+              </div>
+              <pre id="w11-step1b">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfsadmin -safemode wait</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>Safe mode is OFF</code> (puede demorar hasta un minuto). Si en cambio sale
+              <code>Connection refused</code>, el namenode todavía está arrancando: espera 20 segundos y repite este comando.
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">2</div>
+              <div>
+                <h3 class="step__title">Copiar el dataset a una carpeta para Hive</h3>
+                <p class="muted">Una tabla de Hive apunta a una <strong>carpeta</strong>, no a un archivo: todo lo que esté dentro forma la tabla.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comandos</span>
+                <button class="copy-btn" data-copy-target="w11-step2">Copiar</button>
+              </div>
+              <pre id="w11-step2">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -mkdir -p /hive/ventas
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -put -f /workshop/ventas_ecommerce_peru.csv /hive/ventas/
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -ls -h /hive/ventas</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> un solo archivo, <code>ventas_ecommerce_peru.csv</code>, de unos <code>47.0 M</code>
+              dentro de <code>/hive/ventas</code>. Las líneas que dicen <code>INFO</code> son normales.
+            </div>
+            <div class="highlight" style="margin-top: 12px;">
+              <strong>¿Por qué no usamos <code>/data</code>?</strong> Porque en <code>/data</code> hay otros archivos
+              (<code>ai_student_impact_dataset.csv</code> y, si hiciste el reto de la Semana 10, la carpeta <code>ventas_parquet</code>).
+              Si la tabla apuntara a <code>/data</code>, Hive intentaría leerlos todos como si fueran pedidos.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="levantar">
+        <h2>Levantar Hive</h2>
+        <p class="section-intro">
+          Igual que Spark en la Semana 10, Hive corre en su propio contenedor conectado a la red de Hadoop. La diferencia:
+          esta vez el contenedor queda <strong>encendido en segundo plano</strong> y luego entras a él con Beeline.
+        </p>
+
+        <div class="step-list">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">3</div>
+              <div>
+                <h3 class="step__title">Descarga la imagen de Hive</h3>
+                <p class="muted">Solo la primera vez. También confirma el nombre de la red de Hadoop.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comandos</span>
+                <button class="copy-btn" data-copy-target="w11-step3">Copiar</button>
+              </div>
+              <pre id="w11-step3">docker pull apache/hive:4.0.1
+docker network ls</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes identificar:</strong> la red <code>hadoop_isil_default</code> (la misma de las Semanas 9 y 10).
+              La imagen descarga cerca de 1.2 GB: la primera vez demora. Funciona en PCs Intel/AMD y en Mac con chip M1/M2/M3/M4.
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">4</div>
+              <div>
+                <h3 class="step__title">Enciende Hive dentro de la red de Hadoop</h3>
+                <p class="muted">Es una sola línea: cópiala completa con el botón.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comando</span>
+                <button class="copy-btn" data-copy-target="w11-step4">Copiar</button>
+              </div>
+              <pre id="w11-step4">docker run -d --name hive --network hadoop_isil_default -e SERVICE_NAME=hiveserver2 -e "SERVICE_OPTS=-Dhive.server2.logging.operation.level=NONE -Dhive.metastore.warehouse.dir=hdfs://namenode:9000/user/hive/warehouse" apache/hive:4.0.1</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> una línea larga de letras y números (el ID del contenedor). Eso significa que arrancó.
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Parte del comando</th><th>Qué hace</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>-d --name hive</code></td><td>Lo deja corriendo en segundo plano con el nombre <code>hive</code>.</td></tr>
+                  <tr><td><code>--network hadoop_isil_default</code></td><td>Lo conecta a la red de Hadoop para que llegue a <code>namenode:9000</code>.</td></tr>
+                  <tr><td><code>SERVICE_NAME=hiveserver2</code></td><td>Enciende HiveServer2, el servidor que recibe tus consultas.</td></tr>
+                  <tr><td><code>logging.operation.level=NONE</code></td><td>Oculta cientos de mensajes <code>INFO</code> para que solo veas el resultado.</td></tr>
+                  <tr><td><code>warehouse.dir=hdfs://...</code></td><td>Las tablas internas que cree Hive se guardarán en HDFS, en <code>/user/hive/warehouse</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">5</div>
+              <div>
+                <h3 class="step__title">Espera a que Hive esté listo</h3>
+                <p class="muted">Hive tarda entre 20 segundos y 2 minutos en arrancar, según tu PC.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comando</span>
+                <button class="copy-btn" data-copy-target="w11-step5">Copiar</button>
+              </div>
+              <pre id="w11-step5">docker logs --tail 5 hive</pre>
+            </div>
+            <div class="result-box">
+              <strong>Está listo cuando</strong> las últimas líneas dicen <code>Hive Session ID = ...</code>.
+              Si todavía no aparece, espera 30 segundos y repite el comando. Los mensajes <code>SLF4J</code> son normales.
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">6</div>
+              <div>
+                <h3 class="step__title">Entra a Beeline, la consola de Hive</h3>
+                <p class="muted">Beeline es el cliente: se conecta a HiveServer2 y ahí escribes SQL.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comando</span>
+                <button class="copy-btn" data-copy-target="w11-step6">Copiar</button>
+              </div>
+              <pre id="w11-step6">docker exec -it hive beeline -u jdbc:hive2://localhost:10000/</pre>
+            </div>
+            <div class="result-box">
+              <strong>Con esto entras:</strong> verás <code>Connected to: Apache Hive (version 4.0.1)</code> y el prompt
+              <code>0: jdbc:hive2://localhost:10000/&gt;</code>. Espera a ver ese prompt antes de pegar nada.
+            </div>
+            <div class="warning-box" style="margin-top: 12px;">
+              <strong>No salgas de Beeline todavía.</strong> Todos los bloques marcados como <strong>Dentro de Beeline</strong>
+              (pasos 7 al 16 y la práctica) se pegan aquí, uno detrás de otro. Después de pegar, presiona <strong>Enter</strong>.
+              <br><br>
+              <strong>¿Cómo sé dónde estoy?</strong>
+              <br>• <code>0: jdbc:hive2://localhost:10000/&gt;</code> → estás en Beeline y conectado. Pega el SQL aquí.
+              <br>• <code>. . . . . . . . &gt;</code> → sigues en Beeline, pero la sentencia no terminó: falta el <code>;</code> final. Escribe <code>;</code> y presiona Enter.
+              <br>• <code>beeline&gt;</code> solo, sin <code>0: jdbc...</code> → estás en Beeline pero <strong>no conectado</strong> (Hive aún no terminaba de arrancar). Escribe <code>!quit</code>, vuelve al paso 5 y luego repite este paso.
+              <br>• <code>usuario@equipo carpeta %</code>, <code>$</code>, <code>C:\...&gt;</code> o <code>PS C:\...&gt;</code> → estás en la terminal de tu computadora, <strong>no</strong> en Beeline.
+              <br><br>
+              <strong>Si saliste por error</strong> (escribiste <code>!quit</code> o cerraste la ventana): aquí no pierdes nada,
+              a diferencia de PySpark. La base de datos y las tablas siguen guardadas en el metastore mientras el contenedor
+              <code>hive</code> exista. Repite este paso 6 y escribe <code>USE tienda;</code> para continuar.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="tabla">
+        <h2>Crear la Tabla Externa</h2>
+        <p class="section-intro">
+          Ahora le contamos a Hive cómo es el CSV: qué columnas tiene, de qué tipo y en qué carpeta de HDFS está.
+          Las columnas y tipos son los mismos del diccionario de datos de la Semana 10.
+        </p>
+
+        <div class="step-list">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">7</div>
+              <div>
+                <h3 class="step__title">Crea una base de datos y úsala</h3>
+                <p class="muted">En Hive, una base de datos agrupa tablas.</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">HiveQL</span>
+                <button class="copy-btn" data-copy-target="w11-step7">Copiar</button>
+              </div>
+              <pre id="w11-step7">CREATE DATABASE IF NOT EXISTS tienda;
+USE tienda;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>No rows affected</code> dos veces. El prompt no muestra en qué base estás:
+              cada vez que entres de nuevo a Beeline, escribe primero <code>USE tienda;</code>.
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">8</div>
+              <div>
+                <h3 class="step__title">Crea la tabla externa <code>ventas</code></h3>
+                <p class="muted">Cópiala completa: es una sola sentencia que termina en <code>;</code>.</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">HiveQL</span>
+                <button class="copy-btn" data-copy-target="w11-step8">Copiar</button>
+              </div>
+              <pre id="w11-step8">CREATE EXTERNAL TABLE IF NOT EXISTS ventas (
+  id_pedido INT,
+  fecha_pedido DATE,
+  hora_pedido INT,
+  id_cliente INT,
+  departamento STRING,
+  categoria STRING,
+  producto STRING,
+  precio_unitario DECIMAL(10,2),
+  cantidad INT,
+  descuento_pct INT,
+  monto_total DECIMAL(12,2),
+  metodo_pago STRING,
+  canal STRING,
+  estado STRING,
+  dias_entrega INT,
+  calificacion INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+LOCATION 'hdfs://namenode:9000/hive/ventas'
+TBLPROPERTIES ('skip.header.line.count'='1');</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>No rows affected</code> en menos de un segundo.
+            </div>
+            <ul class="plain-list">
+              <li><code>EXTERNAL</code>: los datos ya existen en HDFS; Hive solo los usa.</li>
+              <li><code>FIELDS TERMINATED BY ','</code>: las columnas del CSV están separadas por comas.</li>
+              <li><code>LOCATION</code>: la carpeta de HDFS del paso 2.</li>
+              <li><code>skip.header.line.count</code>: salta la primera línea (el encabezado), igual que <code>header</code> en Spark.</li>
+            </ul>
+            <div class="highlight" style="margin-top: 12px;">
+              <strong>¿Por qué tardó menos de un segundo con 500 000 pedidos?</strong> Porque Hive no leyó ni copió nada:
+              solo guardó en el metastore <em>cómo</em> leer el CSV. Eso es <strong>schema-on-read</strong>: el esquema se aplica
+              recién cuando consultas.
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">9</div>
+              <div>
+                <h3 class="step__title">Revisa la tabla</h3>
+                <p class="muted">Listar tablas, ver sus columnas y leer las primeras filas.</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">HiveQL</span>
+                <button class="copy-btn" data-copy-target="w11-step9">Copiar</button>
+              </div>
+              <pre id="w11-step9">SHOW TABLES;
+DESCRIBE ventas;
+SELECT id_pedido, fecha_pedido, departamento, categoria, producto, monto_total, estado FROM ventas LIMIT 5;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> la tabla <code>ventas</code>, sus 16 columnas con sus tipos y estas 5 filas:
+              <div class="table-wrap">
+                <table class="result-table">
+                  <thead><tr><th class="num">id_pedido</th><th>fecha_pedido</th><th>departamento</th><th>categoria</th><th>producto</th><th class="num">monto_total</th><th>estado</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">1000001</td><td>2023-01-01</td><td>Piura</td><td>Supermercado</td><td>Leche_Pack</td><td class="num">44.91</td><td>Entregado</td></tr>
+                    <tr><td class="num">1000002</td><td>2023-01-01</td><td>Arequipa</td><td>Moda</td><td>Zapatillas</td><td class="num">207.92</td><td>Entregado</td></tr>
+                    <tr><td class="num">1000003</td><td>2023-01-01</td><td>Lima</td><td>Moda</td><td>Zapatillas</td><td class="num">229.90</td><td>Entregado</td></tr>
+                    <tr><td class="num">1000004</td><td>2023-01-01</td><td>Puno</td><td>Libros</td><td>Libro_Tecnico</td><td class="num">87.92</td><td>Entregado</td></tr>
+                    <tr><td class="num">1000005</td><td>2023-01-01</td><td>Lima</td><td>Juguetes</td><td>Videojuego</td><td class="num">299.90</td><td>Entregado</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <code>SELECT * FROM ventas LIMIT 5;</code> también funciona, pero con 16 columnas la tabla sale muy ancha.
+            </div>
+            <p class="muted" style="margin-top: 16px;">Ahora mira lo que el metastore sabe de la tabla:</p>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">HiveQL</span>
+                <button class="copy-btn" data-copy-target="w11-step9b">Copiar</button>
+              </div>
+              <pre id="w11-step9b">DESCRIBE FORMATTED ventas;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Busca estas filas:</strong> <code>Location: hdfs://namenode:9000/hive/ventas</code> (dónde están los datos),
+              <code>Table Type: EXTERNAL_TABLE</code> y <code>totalSize: 49247474</code> (el tamaño del CSV en bytes).
+              Todo eso es información del metastore, no los datos.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="consultas">
+        <h2>Consultas de Control: los Mismos Números de la Semana 10</h2>
+        <p class="section-intro">
+          Son las consultas guiadas de la Semana 10, ahora en HiveQL. Fíjate que el SQL es el mismo: solo desaparece
+          <code>spark.sql("""...""")</code> y se agrega el <code>;</code> final.
+        </p>
+        <div class="warning-box">
+          <strong>Si algún número no coincide, no avances.</strong> Revisa el paso 8 (columnas, <code>FIELDS TERMINATED BY ','</code>
+          y <code>skip.header.line.count</code>) y que filtres con <code>estado = 'Entregado'</code> donde corresponde.
+        </div>
+        <div class="step-list" style="margin-top: 16px;">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">10</div>
+              <div>
+                <h3 class="step__title">Radiografía del dataset</h3>
+                <p class="muted">Total de pedidos, clientes distintos y rango de fechas.</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">HiveQL</span>
+                <button class="copy-btn" data-copy-target="w11-q1">Copiar</button>
+              </div>
+              <pre id="w11-q1">SELECT
+  COUNT(*) AS total_pedidos,
+  COUNT(DISTINCT id_cliente) AS clientes_unicos,
+  MIN(fecha_pedido) AS primera_fecha,
+  MAX(fecha_pedido) AS ultima_fecha
+FROM ventas;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Resultado esperado:</strong>
+              <div class="table-wrap">
+                <table class="result-table">
+                  <thead><tr><th class="num">total_pedidos</th><th class="num">clientes_unicos</th><th>primera_fecha</th><th>ultima_fecha</th></tr></thead>
+                  <tbody><tr><td class="num">500000</td><td class="num">174385</td><td>2023-01-01</td><td>2025-12-31</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">11</div>
+              <div>
+                <h3 class="step__title">Pedidos por estado</h3>
+                <p class="muted">Cuántos pedidos se entregaron, se cancelaron o se devolvieron.</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">HiveQL</span>
+                <button class="copy-btn" data-copy-target="w11-q2">Copiar</button>
+              </div>
+              <pre id="w11-q2">SELECT estado, COUNT(*) AS pedidos
+FROM ventas
+GROUP BY estado
+ORDER BY pedidos DESC;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Resultado esperado:</strong>
+              <div class="table-wrap">
+                <table class="result-table">
+                  <thead><tr><th>estado</th><th class="num">pedidos</th></tr></thead>
+                  <tbody>
+                    <tr><td>Entregado</td><td class="num">450260</td></tr>
+                    <tr><td>Cancelado</td><td class="num">26747</td></tr>
+                    <tr><td>Devuelto</td><td class="num">22993</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">12</div>
+              <div>
+                <h3 class="step__title">Ingresos por categoría</h3>
+                <p class="muted">Pedidos, ingresos y ticket promedio de los pedidos entregados.</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">HiveQL</span>
+                <button class="copy-btn" data-copy-target="w11-q3">Copiar</button>
+              </div>
+              <pre id="w11-q3">SELECT
+  categoria,
+  COUNT(*) AS pedidos,
+  SUM(monto_total) AS ingresos,
+  ROUND(AVG(monto_total), 2) AS ticket_promedio
+FROM ventas
+WHERE estado = 'Entregado'
+GROUP BY categoria
+ORDER BY ingresos DESC;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Resultado esperado:</strong>
+              <div class="table-wrap">
+                <table class="result-table">
+                  <thead><tr><th>categoria</th><th class="num">pedidos</th><th class="num">ingresos</th><th class="num">ticket_promedio</th></tr></thead>
+                  <tbody>
+                    <tr><td>Tecnologia</td><td class="num">90391</td><td class="num">156960222.13</td><td class="num">1736.46</td></tr>
+                    <tr><td>Hogar</td><td class="num">63736</td><td class="num">84021623.57</td><td class="num">1318.28</td></tr>
+                    <tr><td>Moda</td><td class="num">77896</td><td class="num">26122766.55</td><td class="num">335.35</td></tr>
+                    <tr><td>Juguetes</td><td class="num">32786</td><td class="num">16338924.31</td><td class="num">498.35</td></tr>
+                    <tr><td>Deportes</td><td class="num">33040</td><td class="num">14535664.06</td><td class="num">439.94</td></tr>
+                    <tr><td>Belleza</td><td class="num">45339</td><td class="num">12220642.17</td><td class="num">269.54</td></tr>
+                    <tr><td>Supermercado</td><td class="num">83124</td><td class="num">11347109.77</td><td class="num">136.51</td></tr>
+                    <tr><td>Libros</td><td class="num">23948</td><td class="num">2600991.15</td><td class="num">108.61</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">13</div>
+              <div>
+                <h3 class="step__title">Ingresos por año</h3>
+                <p class="muted"><code>YEAR()</code> funciona igual que en Spark SQL.</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">HiveQL</span>
+                <button class="copy-btn" data-copy-target="w11-q4">Copiar</button>
+              </div>
+              <pre id="w11-q4">SELECT
+  YEAR(fecha_pedido) AS anio,
+  COUNT(*) AS pedidos,
+  SUM(monto_total) AS ingresos
+FROM ventas
+WHERE estado = 'Entregado'
+GROUP BY YEAR(fecha_pedido)
+ORDER BY anio;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Resultado esperado:</strong>
+              <div class="table-wrap">
+                <table class="result-table">
+                  <thead><tr><th class="num">anio</th><th class="num">pedidos</th><th class="num">ingresos</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">2023</td><td class="num">116605</td><td class="num">81132483.42</td></tr>
+                    <tr><td class="num">2024</td><td class="num">148561</td><td class="num">106450506.31</td></tr>
+                    <tr><td class="num">2025</td><td class="num">185094</td><td class="num">136564953.98</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="highlight" style="margin-top: 12px;">
+              <strong>Mismo archivo, mismo SQL, mismos números.</strong> Cambió el motor (Hive en vez de Spark), no los datos:
+              los dos leen el mismo CSV desde HDFS.
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">14</div>
+              <div>
+                <h3 class="step__title">Mira cómo Hive ejecuta tu SQL</h3>
+                <p class="muted"><code>EXPLAIN</code> muestra el plan sin ejecutar la consulta.</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">HiveQL</span>
+                <button class="copy-btn" data-copy-target="w11-step14">Copiar</button>
+              </div>
+              <pre id="w11-step14">EXPLAIN SELECT estado, COUNT(*) AS pedidos FROM ventas GROUP BY estado;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Busca estas líneas</strong> (hay más, no hace falta entenderlas todas):
+              <pre style="background: var(--code-bg); border-radius: 12px; margin-top: 8px;">Reducer 2 &lt;- Map 1 (SIMPLE_EDGE)
+...
+Reducer 2 vectorized
+  Group By Operator ... aggregations:["count(VALUE._col0)"],keys:KEY._col0
+&lt;-Map 1 [SIMPLE_EDGE] vectorized
+  Group By Operator ... aggregations:["count()"],keys:estado
+    TableScan [TS_0] ... tienda@ventas</pre>
+              <strong>Qué significa:</strong> Hive convirtió tu <code>GROUP BY</code> en una etapa <strong>Map</strong> (lee el CSV y
+              cuenta por <code>estado</code>) y una etapa <strong>Reduce</strong> (junta los conteos). Es la misma idea del
+              mapper y el reducer que escribiste en Python en la Semana 7, pero Hive los arma solo.
+            </div>
+            <p class="muted" style="margin-top: 12px;">
+              En este laboratorio Hive ejecuta esas etapas con su motor Tez dentro de su propio contenedor, leyendo siempre de HDFS.
+              En un clúster real, esas mismas etapas se reparten entre los nodos con YARN.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="interna">
+        <h2>Tabla Interna: Hive Guarda un Resultado en HDFS</h2>
+        <p class="section-intro">
+          En la Semana 10 guardaste un resultado en HDFS con Spark (<code>/output/ingresos_por_categoria</code>).
+          En Hive basta con crear una tabla a partir de una consulta.
+        </p>
+        <div class="step-list">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">15</div>
+              <div>
+                <h3 class="step__title">Crea una tabla interna con el resultado</h3>
+                <p class="muted"><code>CREATE TABLE ... AS SELECT</code>: Hive ejecuta la consulta y guarda el resultado como tabla nueva.</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">HiveQL</span>
+                <button class="copy-btn" data-copy-target="w11-step15a">Copiar</button>
+              </div>
+              <pre id="w11-step15a">CREATE TABLE ingresos_categoria
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+AS
+SELECT
+  categoria,
+  COUNT(*) AS pedidos,
+  SUM(monto_total) AS ingresos,
+  ROUND(AVG(monto_total), 2) AS ticket_promedio
+FROM ventas
+WHERE estado = 'Entregado'
+GROUP BY categoria;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>8 rows affected</code>: una fila por categoría.
+            </div>
+            <p class="muted" style="margin-top: 16px;">Ahora consúltala y mira dónde la guardó Hive. <code>dfs</code> ejecuta comandos de HDFS sin salir de Beeline:</p>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">HiveQL + HDFS</span>
+                <button class="copy-btn" data-copy-target="w11-step15b">Copiar</button>
+              </div>
+              <pre id="w11-step15b">SHOW TABLES;
+SELECT * FROM ingresos_categoria ORDER BY ingresos DESC;
+dfs -ls hdfs://namenode:9000/user/hive/warehouse/tienda.db/ingresos_categoria;
+dfs -cat hdfs://namenode:9000/user/hive/warehouse/tienda.db/ingresos_categoria/000000_0;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> dos tablas (<code>ingresos_categoria</code> y <code>ventas</code>); la misma tabla del paso 12
+              (con los nombres de columna como <code>ingresos_categoria.categoria</code>); un archivo <code>000000_0</code> dentro de
+              <code>/user/hive/warehouse/tienda.db/ingresos_categoria</code>; y su contenido en texto, separado por comas, empezando por
+              <code>Belleza,45339,12220642.17,269.54</code>.
+              <br>También puedes verlo en <code>http://localhost:9870</code> (Utilities, Browse the file system, carpeta <code>/user/hive/warehouse/tienda.db</code>).
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="practica">
+        <h2>Práctica Rápida</h2>
+        <p class="section-intro">
+          Tres preguntas cortas sobre la tabla <code>ventas</code>. Escribe tú la consulta en Beeline y compara con el resultado
+          esperado. Abre la solución solo si te trabas.
+        </p>
+        <div class="step-list">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">E1</div>
+              <div>
+                <h3 class="step__title">Ingresos por canal de venta</h3>
+                <p class="muted">¿Por dónde entra más dinero: Web, App, Marketplace o WhatsApp?</p>
+              </div>
+            </div>
+            <div class="tag-row"><span class="context-tag">Nivel: básico</span><span class="context-tag">Dentro de Beeline</span></div>
+            <ul class="plain-list">
+              <li><strong>Debes mostrar:</strong> por canal, los pedidos entregados y sus ingresos, de mayor a menor ingreso.</li>
+              <li><strong>Pista:</strong> igual que el paso 12, pero agrupando por <code>canal</code>.</li>
+            </ul>
+            <div class="result-box">
+              <strong>Resultado esperado:</strong>
+              <div class="table-wrap">
+                <table class="result-table">
+                  <thead><tr><th>canal</th><th class="num">pedidos</th><th class="num">ingresos</th></tr></thead>
+                  <tbody>
+                    <tr><td>Web</td><td class="num">194555</td><td class="num">139655879.99</td></tr>
+                    <tr><td>App</td><td class="num">124928</td><td class="num">90617781.48</td></tr>
+                    <tr><td>Marketplace</td><td class="num">90116</td><td class="num">64761376.22</td></tr>
+                    <tr><td>WhatsApp</td><td class="num">40661</td><td class="num">29112906.02</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <details class="solution">
+              <summary>Ver solución</summary>
+              <div class="code-block">
+                <div class="code-block__bar">
+                  <span class="code-label">HiveQL</span>
+                  <button class="copy-btn" data-copy-target="w11-e1">Copiar</button>
+                </div>
+                <pre id="w11-e1">SELECT canal, COUNT(*) AS pedidos, SUM(monto_total) AS ingresos
+FROM ventas
+WHERE estado = 'Entregado'
+GROUP BY canal
+ORDER BY ingresos DESC;</pre>
+              </div>
+            </details>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">E2</div>
+              <div>
+                <h3 class="step__title">Horas de mayor compra</h3>
+                <p class="muted">¿A qué hora del día se hacen más pedidos?</p>
+              </div>
+            </div>
+            <div class="tag-row"><span class="context-tag">Nivel: básico</span><span class="context-tag">Dentro de Beeline</span></div>
+            <ul class="plain-list">
+              <li><strong>Debes mostrar:</strong> las 5 horas con más pedidos, contando todos los estados.</li>
+              <li><strong>Pista:</strong> <code>GROUP BY hora_pedido</code>, <code>ORDER BY ... DESC</code> y <code>LIMIT 5</code>.</li>
+            </ul>
+            <div class="result-box">
+              <strong>Resultado esperado:</strong>
+              <div class="table-wrap">
+                <table class="result-table">
+                  <thead><tr><th class="num">hora_pedido</th><th class="num">pedidos</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">21</td><td class="num">43321</td></tr>
+                    <tr><td class="num">20</td><td class="num">41936</td></tr>
+                    <tr><td class="num">19</td><td class="num">36515</td></tr>
+                    <tr><td class="num">22</td><td class="num">34750</td></tr>
+                    <tr><td class="num">18</td><td class="num">30772</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <details class="solution">
+              <summary>Ver solución</summary>
+              <div class="code-block">
+                <div class="code-block__bar">
+                  <span class="code-label">HiveQL</span>
+                  <button class="copy-btn" data-copy-target="w11-e2">Copiar</button>
+                </div>
+                <pre id="w11-e2">SELECT hora_pedido, COUNT(*) AS pedidos
+FROM ventas
+GROUP BY hora_pedido
+ORDER BY pedidos DESC
+LIMIT 5;</pre>
+              </div>
+            </details>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">E3</div>
+              <div>
+                <h3 class="step__title">Calificación por categoría</h3>
+                <p class="muted">¿Qué categoría deja más contentos a los clientes?</p>
+              </div>
+            </div>
+            <div class="tag-row"><span class="context-tag">Nivel: intermedio</span><span class="context-tag">Dentro de Beeline</span></div>
+            <ul class="plain-list">
+              <li><strong>Debes mostrar:</strong> por categoría, cuántos pedidos fueron calificados y la calificación promedio con 2 decimales, de mayor a menor.</li>
+              <li><strong>Pista:</strong> <code>COUNT(calificacion)</code> y <code>AVG(calificacion)</code> ignoran los <code>NULL</code> (pedidos sin calificar), igual que en Spark.</li>
+            </ul>
+            <div class="result-box">
+              <strong>Resultado esperado:</strong>
+              <div class="table-wrap">
+                <table class="result-table">
+                  <thead><tr><th>categoria</th><th class="num">pedidos_calificados</th><th class="num">calificacion_promedio</th></tr></thead>
+                  <tbody>
+                    <tr><td>Supermercado</td><td class="num">32195</td><td class="num">4.23</td></tr>
+                    <tr><td>Libros</td><td class="num">9487</td><td class="num">4.21</td></tr>
+                    <tr><td>Belleza</td><td class="num">18254</td><td class="num">4.14</td></tr>
+                    <tr><td>Juguetes</td><td class="num">13313</td><td class="num">4.14</td></tr>
+                    <tr><td>Hogar</td><td class="num">26084</td><td class="num">4.12</td></tr>
+                    <tr><td>Deportes</td><td class="num">13529</td><td class="num">4.1</td></tr>
+                    <tr><td>Tecnologia</td><td class="num">37155</td><td class="num">4.09</td></tr>
+                    <tr><td>Moda</td><td class="num">33919</td><td class="num">3.99</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              Deportes sale como <code>4.1</code> (y no <code>4.10</code>) porque Hive no muestra el cero final.
+            </div>
+            <details class="solution">
+              <summary>Ver solución</summary>
+              <div class="code-block">
+                <div class="code-block__bar">
+                  <span class="code-label">HiveQL</span>
+                  <button class="copy-btn" data-copy-target="w11-e3">Copiar</button>
+                </div>
+                <pre id="w11-e3">SELECT
+  categoria,
+  COUNT(calificacion) AS pedidos_calificados,
+  ROUND(AVG(calificacion), 2) AS calificacion_promedio
+FROM ventas
+GROUP BY categoria
+ORDER BY calificacion_promedio DESC;</pre>
+              </div>
+            </details>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="cierre">
+        <h2>Cierre: Interna vs Externa y Apagar Hive</h2>
+        <p class="section-intro">
+          Para terminar, la prueba más clara de la diferencia entre los dos tipos de tabla: borrarlas y ver qué queda en HDFS.
+          Hazlo solo cuando termines la práctica.
+        </p>
+        <div class="step-list">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">16</div>
+              <div>
+                <h3 class="step__title">Borra las dos tablas y revisa HDFS</h3>
+                <p class="muted">Primero la interna, luego la externa.</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Paso A: borrar la tabla interna</span>
+                <button class="copy-btn" data-copy-target="w11-step16a">Copiar</button>
+              </div>
+              <pre id="w11-step16a">DROP TABLE ingresos_categoria;
+dfs -ls hdfs://namenode:9000/user/hive/warehouse/tienda.db;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>DFS Output</code> vacío (<code>No rows selected</code>): la carpeta
+              <code>ingresos_categoria</code> desapareció de HDFS junto con la tabla.
+            </div>
+            <span class="context-tag" style="margin-top: 12px;">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Paso B: borrar la tabla externa</span>
+                <button class="copy-btn" data-copy-target="w11-step16b">Copiar</button>
+              </div>
+              <pre id="w11-step16b">DROP TABLE ventas;
+dfs -ls hdfs://namenode:9000/hive/ventas;
+SHOW TABLES;</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> el archivo <code>ventas_ecommerce_peru.csv</code> sigue en <code>/hive/ventas</code>
+              (49247474 bytes), aunque <code>SHOW TABLES</code> ya no muestra ninguna tabla.
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th></th><th>Tabla interna (<code>ingresos_categoria</code>)</th><th>Tabla externa (<code>ventas</code>)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Quién crea los datos</strong></td><td>Hive, dentro de <code>/user/hive/warehouse</code></td><td>Tú, antes de crear la tabla (paso 2)</td></tr>
+                  <tr><td><strong>Al hacer DROP TABLE</strong></td><td>Se borran la tabla y los datos</td><td>Se borra solo la tabla; los datos quedan en HDFS</td></tr>
+                  <tr><td><strong>Cuándo usarla</strong></td><td>Resultados que produce Hive</td><td>Datos compartidos con otras herramientas (Spark, MapReduce)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="muted" style="margin-top: 12px;">
+              Si quieres volver a consultar <code>ventas</code>, repite el paso 8: la tabla vuelve en menos de un segundo,
+              porque los datos nunca se fueron.
+            </p>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">17</div>
+              <div>
+                <h3 class="step__title">Sal de Beeline y apaga Hive</h3>
+                <p class="muted">Al final de la clase.</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro de Beeline</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Salir de Beeline</span>
+                <button class="copy-btn" data-copy-target="w11-step17a">Copiar</button>
+              </div>
+              <pre id="w11-step17a">!quit</pre>
+            </div>
+            <div class="result-box">
+              <strong>Vuelves a la terminal de tu computadora.</strong> El aviso <code>[WARN] Failed to create directory: /home/hive/.beeline</code> es normal.
+            </div>
+            <span class="context-tag" style="margin-top: 12px;">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Apagar Hive y verificar HDFS</span>
+                <button class="copy-btn" data-copy-target="w11-step17b">Copiar</button>
+              </div>
+              <pre id="w11-step17b">docker rm -f hive
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -ls -h /hive/ventas</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>hive</code> (el contenedor se borró) y luego el CSV de <code>47.0 M</code> todavía en HDFS.
+              Al borrar el contenedor también se borra el metastore, pero los datos viven en el clúster Hadoop.
+              La próxima vez: paso 1 (si apagaste Docker o la PC), luego el paso 4 y después los pasos 6, 7 y 8.
+            </div>
+            <div class="warning-box" style="margin-top: 12px;">
+              <strong>Usa <code>docker rm -f hive</code>, no <code>docker stop hive</code>.</strong> Si solo lo detienes (o apagas la PC
+              con Hive encendido), al volver a encenderlo se cierra solo con el mensaje <code>HiveServer2 running as process ... Stop it first</code>.
+              La solución es la misma: <code>docker rm -f hive</code> y volver al paso 4.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="errores">
+        <h2>Errores Comunes</h2>
+        <p class="section-intro">
+          Antes de asumir que Hive está mal, revisa primero estas causas frecuentes.
+        </p>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Name node is in safe mode</h3>
+            <p>HDFS acaba de arrancar y todavía está en modo seguro. Ejecuta el comando "Esperar a HDFS" del paso 1 hasta ver <code>Safe mode is OFF</code> y repite el paso 2.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Paso 2: Call From ... to namenode:9000 ... Connection refused</h3>
+            <p>Ejecutaste el paso 2 apenas levantaste el clúster y el namenode aún no responde. Haz el comando "Esperar a HDFS" del paso 1 y repite el paso 2.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Could not open client transport ... Connection refused</h3>
+            <p>Hive todavía está arrancando. Escribe <code>!quit</code>, revisa el paso 5 hasta ver <code>Hive Session ID</code> y repite el paso 6.</p>
+          </article>
+          <article class="mini-card">
+            <h3>No current connection</h3>
+            <p>Estás en <code>beeline&gt;</code> sin conexión. Escribe <code>!quit</code> y repite el paso 6 cuando Hive esté listo.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Conflict: container name "/hive" is already in use</h3>
+            <p>Ya existe un contenedor <code>hive</code> de un intento anterior. Ejecuta <code>docker rm -f hive</code> y repite el paso 4.</p>
+          </article>
+          <article class="mini-card">
+            <h3>El contenedor hive aparece como Exited</h3>
+            <p>Se detuvo o reiniciaste la PC. Ejecuta <code>docker rm -f hive</code>, vuelve al paso 4 y luego a los pasos 6, 7 y 8. Los datos siguen en HDFS.</p>
+          </article>
+          <article class="mini-card">
+            <h3>network hadoop_isil_default not found</h3>
+            <p>El clúster Hadoop no está levantado o la red tiene otro nombre. Haz el paso 1 y revisa <code>docker network ls</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Table not found 'ventas' / Database does not exist: tienda</h3>
+            <p>Entraste de nuevo a Beeline y falta <code>USE tienda;</code>, o se recreó el contenedor <code>hive</code>. Repite los pasos 7 y 8.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Todas las columnas salen NULL</h3>
+            <p>Falta <code>FIELDS TERMINATED BY ','</code> en el paso 8. Ejecuta <code>DROP TABLE ventas;</code> y vuelve a crearla copiando el bloque completo.</p>
+          </article>
+          <article class="mini-card">
+            <h3>El total sale 500001 o aparece una fila con el encabezado</h3>
+            <p>Falta <code>TBLPROPERTIES ('skip.header.line.count'='1')</code>. Ejecuta <code>DROP TABLE ventas;</code> y repite el paso 8.</p>
+          </article>
+          <article class="mini-card">
+            <h3>El SELECT devuelve 0 filas</h3>
+            <p>La carpeta <code>/hive/ventas</code> está vacía o el <code>LOCATION</code> está mal escrito. Revisa el paso 2.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Se queda en <code>. . . . . &gt;</code> y no pasa nada</h3>
+            <p>Falta el <code>;</code> al final de la sentencia. Escribe <code>;</code> y presiona Enter.</p>
+          </article>
+          <article class="mini-card">
+            <h3>ParseException ... cannot recognize input</h3>
+            <p>Error de escritura en el SQL, o pegaste antes de que apareciera el prompt y se perdió la primera letra. Vuelve a copiar el bloque con el botón <strong>Copiar</strong>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>command not found: SELECT / "SELECT" no se reconoce</h3>
+            <p>Pegaste SQL en la terminal de tu computadora, no en Beeline. Repite el paso 6, espera el prompt <code>0: jdbc:hive2://...&gt;</code> y escribe <code>USE tienda;</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Windows: aviso al pegar varias líneas</h3>
+            <p>Windows Terminal pregunta si quieres pegar texto con varias líneas: elige <strong>Pegar de todos modos</strong>. Para los comandos <code>docker</code>, cópialos completos con el botón <strong>Copiar</strong>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Ubuntu: permission denied ... docker.sock</h3>
+            <p>Antepón <code>sudo</code> a los comandos <code>docker</code>, o ejecuta una vez <code>sudo usermod -aG docker $USER</code> y vuelve a iniciar sesión.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Todo va lento o un contenedor se cierra solo</h3>
+            <p>Docker se quedó sin memoria. Sube la RAM de Docker Desktop a 6 GB o más (Settings, Resources), cierra aplicaciones pesadas y repite desde el paso 1.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Cannot connect to the Docker daemon</h3>
+            <p>Docker no está encendido. En Windows/macOS abre Docker Desktop y espera a que diga <em>running</em>; en Ubuntu usa <code>sudo systemctl start docker</code>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Idea Principal de Semana 11</h2>
+        <p class="section-intro">
+          El ecosistema Hadoop son varias herramientas sobre el mismo almacenamiento. Hive pone tablas y SQL encima de los
+          archivos de HDFS sin moverlos.
+        </p>
+        <div class="highlight">
+          <strong>Al terminar deberías poder explicar:</strong>
+          <ul class="plain-list">
+            <li>Qué guarda el metastore y qué guarda HDFS.</li>
+            <li>Por qué crear la tabla <code>ventas</code> fue instantáneo (schema-on-read).</li>
+            <li>Por qué Hive y Spark dieron los mismos números con el mismo CSV.</li>
+            <li>Qué pasa con los datos al hacer <code>DROP TABLE</code> en una tabla interna y en una externa.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Semana 11 - Ecosistema Hadoop: Apache Hive consultando con SQL los datos de HDFS.
+  </footer>
+
+  <script>
+    const copyButtons = document.querySelectorAll(".copy-btn");
+
+    copyButtons.forEach((button) => {
+      button.addEventListener("click", async () => {
+        const targetId = button.getAttribute("data-copy-target");
+        const codeElement = document.getElementById(targetId);
+
+        if (!codeElement) {
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(codeElement.innerText.trim());
+          const previousLabel = button.textContent;
+          button.textContent = "Copiado";
+          setTimeout(() => {
+            button.textContent = previousLabel;
+          }, 1400);
+        } catch (error) {
+          button.textContent = "No se pudo copiar";
+          setTimeout(() => {
+            button.textContent = "Copiar";
+          }, 1800);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
