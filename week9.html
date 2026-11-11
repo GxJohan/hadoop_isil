@@ -489,6 +489,22 @@ docker compose -f docker-compose.week7.yml ps</pre>
               <strong>Debes ver:</strong> <code>namenode</code>, <code>datanode</code>, <code>resourcemanager</code>,
               <code>nodemanager</code> e <code>historyserver</code> levantados.
             </div>
+            <p class="muted" style="margin-top: 16px;">
+              Al arrancar, HDFS pasa unos segundos en <strong>modo seguro</strong> (solo lectura) mientras revisa sus bloques.
+              Este comando espera a que termine:
+            </p>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Esperar a HDFS</span>
+                <button class="copy-btn" data-copy-target="w9-step1b">Copiar</button>
+              </div>
+              <pre id="w9-step1b">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfsadmin -safemode wait</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>Safe mode is OFF</code> (puede demorar hasta un minuto). Si en cambio sale
+              <code>Connection refused</code>, el namenode todavía está arrancando: espera 20 segundos y repite este comando.
+            </div>
           </article>
 
           <article class="step">
@@ -878,6 +894,14 @@ LIMIT 10
           Antes de asumir que Spark está mal, revisa primero estas causas frecuentes.
         </p>
         <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Name node is in safe mode</h3>
+            <p>HDFS acaba de arrancar y todavía está en modo seguro. Ejecuta el comando "Esperar a HDFS" del paso 1 hasta ver <code>Safe mode is OFF</code> y repite el paso 2.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Paso 2: Call From ... to namenode:9000 ... Connection refused</h3>
+            <p>Ejecutaste el paso 2 apenas levantaste el clúster y el namenode aún no responde. Haz el comando "Esperar a HDFS" del paso 1 y repite el paso 2.</p>
+          </article>
           <article class="mini-card">
             <h3>No aparece el archivo en HDFS</h3>
             <p>No sigas con Spark. Primero vuelve al bloque de carga en <code>/data</code>.</p>
