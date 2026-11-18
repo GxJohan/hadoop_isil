@@ -386,11 +386,13 @@
   <nav class="quick-nav" aria-label="Navegación rápida">
     <div class="quick-nav__inner">
       <a href="#objetivo">Objetivo</a>
+      <a href="#antes">Antes de empezar</a>
       <a href="#pasos">Paso a paso</a>
       <a href="#resultado">Resultado</a>
       <a href="#yarn">YARN</a>
       <a href="#cierre">Conclusión</a>
       <a href="#desafio">Desafío grupal</a>
+      <a href="#errores">Errores comunes</a>
     </div>
   </nav>
 
@@ -429,6 +431,56 @@
         </div>
       </section>
 
+      <section class="card" id="antes">
+        <h2>Antes de Empezar</h2>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Carpeta correcta</h3>
+            <p>Trabaja desde la raíz <code>hadoop_isil</code>. Si no tienes <code>comentarios_1000.txt</code> (lo usa el desafío), ejecuta <code>git pull</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Docker activo</h3>
+            <p>Docker Desktop debe estar encendido antes de ejecutar comandos.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Clúster correcto</h3>
+            <p>Usa el entorno de <code>docker-compose.week7.yml</code>, no solo <code>docker-hadoop</code>.</p>
+          </article>
+        </div>
+
+        <h3 style="margin-top: 24px;">Abre la terminal según tu sistema</h3>
+        <p class="muted">
+          Los comandos <code>docker</code> de esta guía están escritos en una sola línea, así que funcionan igual en CMD,
+          PowerShell, macOS y Ubuntu. Solo cambia cómo entras a la carpeta.
+        </p>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Windows - CMD</h3>
+            <p>Abre <strong>Símbolo del sistema</strong> (o la terminal de VS Code).</p>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd /d C:\Users\TU_USUARIO\hadoop_isil</pre>
+          </article>
+          <article class="mini-card">
+            <h3>Windows - PowerShell</h3>
+            <p>Abre <strong>PowerShell</strong> (o la terminal de VS Code).</p>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd C:\Users\TU_USUARIO\hadoop_isil</pre>
+          </article>
+          <article class="mini-card">
+            <h3>macOS</h3>
+            <p>Abre <strong>Terminal</strong> (o la de VS Code).</p>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd ~/hadoop_isil</pre>
+          </article>
+          <article class="mini-card">
+            <h3>Ubuntu</h3>
+            <p>Abre la <strong>Terminal</strong>. Docker Engine debe estar corriendo (<code>sudo systemctl start docker</code>).</p>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd ~/hadoop_isil</pre>
+          </article>
+        </div>
+        <p class="muted">
+          Cambia la ruta por la carpeta donde clonaste el proyecto. Para confirmar: en CMD usa <code>dir</code>; en PowerShell,
+          macOS y Ubuntu usa <code>ls</code>. Debes ver <code>docker-compose.week7.yml</code> y <code>comentarios_1000.txt</code>.
+        </p>
+      </section>
+
       <section class="card" id="pasos">
         <h2>Paso a Paso de la Práctica</h2>
         <p class="section-intro">
@@ -454,7 +506,24 @@
 docker compose -f docker-compose.week7.yml ps</pre>
             </div>
             <div class="result-box">
-              <strong>Debes verificar:</strong> que los servicios del clúster estén activos antes de continuar.
+              <strong>Debes ver:</strong> <code>namenode</code>, <code>datanode</code>, <code>resourcemanager</code>,
+              <code>nodemanager</code> e <code>historyserver</code> levantados.
+            </div>
+            <p class="muted" style="margin-top: 16px;">
+              Al arrancar, HDFS pasa unos segundos en <strong>modo seguro</strong> (solo lectura) mientras revisa sus bloques.
+              Este comando espera a que termine:
+            </p>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Esperar a HDFS</span>
+                <button class="copy-btn" data-copy-target="w12-step1b">Copiar</button>
+              </div>
+              <pre id="w12-step1b">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfsadmin -safemode wait</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>Safe mode is OFF</code> (puede demorar hasta un minuto). Si en cambio sale
+              <code>Connection refused</code>, el namenode todavía está arrancando: espera 20 segundos y repite este comando.
             </div>
           </article>
 
@@ -473,6 +542,10 @@ docker compose -f docker-compose.week7.yml ps</pre>
                 <button class="copy-btn" data-copy-target="w12-step2">Copiar</button>
               </div>
               <pre id="w12-step2">docker exec -it namenode bash</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> que el prompt cambia a algo como <code>root@xxxx:/#</code>. Desde aquí, todos los
+              pasos (incluido el desafío grupal) se ejecutan dentro del contenedor. No escribas <code>exit</code> hasta terminar.
             </div>
           </article>
 
@@ -572,7 +645,7 @@ hdfs dfs -cat /user/root/input/comentarios.txt</pre>
               <div class="step__number">7</div>
               <div>
                 <h3 class="step__title">Ejecutar WordCount con MapReduce</h3>
-                <p class="muted">Prueba primero la ruta genérica y usa la segunda si tu imagen lo requiere.</p>
+                <p class="muted">Hadoop trae WordCount ya programado dentro de su jar de ejemplos. Es una sola línea.</p>
               </div>
             </div>
             <span class="context-tag">Dentro del contenedor namenode</span>
@@ -581,13 +654,21 @@ hdfs dfs -cat /user/root/input/comentarios.txt</pre>
                 <span class="code-label">MapReduce</span>
                 <button class="copy-btn" data-copy-target="w12-step7">Copiar</button>
               </div>
-              <pre id="w12-step7">hadoop jar /opt/hadoop/share/hadoop/mapreduce/hadoop-mapreduce-examples-*.jar wordcount /user/root/input /user/root/output
-
-hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar wordcount /user/root/input /user/root/output</pre>
+              <pre id="w12-step7">hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar wordcount /user/root/input /user/root/output</pre>
             </div>
             <div class="result-box">
-              <strong>Idea clave:</strong> <code>WordCount</code> es el ejemplo clásico para entender cómo
-              <code>MapReduce</code> separa, agrupa y cuenta datos por lotes.
+              <strong>Debes ver:</strong> muchas líneas <code>INFO</code> (son normales), entre ellas
+              <code>map 100% reduce 100%</code> y al final <code>Job job_... completed successfully</code>. Tarda unos 20 segundos.
+            </div>
+            <ul class="plain-list">
+              <li><code>wordcount</code>: el programa que se ejecuta.</li>
+              <li><code>/user/root/input</code>: la carpeta de HDFS que se lee (todos los archivos que tenga dentro).</li>
+              <li><code>/user/root/output</code>: la carpeta donde se guarda el resultado. No debe existir; por eso el paso 6 la borra.</li>
+            </ul>
+            <div class="highlight" style="margin-top: 12px;">
+              <strong>Idea clave:</strong> en la etapa <em>map</em> cada línea se separa en palabras y se emite <code>palabra 1</code>;
+              en la etapa <em>reduce</em> se suman los <code>1</code> de cada palabra. Es la misma idea del mapper y reducer en Python
+              de la Semana 7, pero ya programada en Java.
             </div>
           </article>
 
@@ -605,7 +686,12 @@ hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.
                 <span class="code-label">Resultado</span>
                 <button class="copy-btn" data-copy-target="w12-step8">Copiar</button>
               </div>
-              <pre id="w12-step8">hdfs dfs -cat /user/root/output/part-r-00000</pre>
+              <pre id="w12-step8">hdfs dfs -ls /user/root/output
+hdfs dfs -cat /user/root/output/part-r-00000</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> un archivo vacío <code>_SUCCESS</code> (el job terminó bien), el archivo
+              <code>part-r-00000</code> y su contenido: 9 palabras con su conteo, igual al <a href="#resultado">resultado esperado</a>.
             </div>
           </article>
 
@@ -626,8 +712,8 @@ hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.
               <pre id="w12-step9">http://localhost:8088</pre>
             </div>
             <div class="result-box">
-              <strong>Qué debes revisar:</strong> YARN permite confirmar si el proceso se ejecutó correctamente,
-              cuánto demoró y en qué estado terminó.
+              <strong>Qué debes revisar:</strong> en la lista de aplicaciones busca la de nombre <code>word count</code>.
+              Debe decir <code>State: FINISHED</code> y <code>FinalStatus: SUCCEEDED</code>. Haz clic en ella para ver cuánto demoró.
             </div>
           </article>
         </div>
@@ -641,7 +727,6 @@ hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.
         <div class="code-block">
           <div class="code-block__bar">
             <span class="code-label">Salida esperada</span>
-            <button class="copy-btn" data-copy-target="w12-result">Copiar</button>
           </div>
           <pre id="w12-result">big	1
 data	1
@@ -715,12 +800,17 @@ util	2</pre>
       <section class="card" id="desafio">
         <h2>Desafío Grupal</h2>
         <p class="section-intro">
-          El reto es repetir la práctica usando el archivo
-          <code>comentarios_1000.txt</code> en lugar del archivo pequeño de 8 líneas.
+          El reto es repetir el mismo WordCount, pero con <code>comentarios_1000.txt</code>: un archivo de 1000 líneas que ya
+          viene en la raíz del proyecto. Sigues dentro del contenedor <code>namenode</code>.
         </p>
         <div class="highlight">
-          <strong>Objetivo del desafío:</strong> ejecutar el mismo flujo de <code>WordCount</code> pero con un archivo
-          más grande para observar mejor el uso de <code>HDFS</code>, <code>MapReduce</code> y <code>YARN</code>.
+          <strong>Objetivo del desafío:</strong> ejecutar el mismo flujo de <code>WordCount</code> con otro archivo y comparar
+          ambos resultados. Para no mezclarlos, este archivo va en carpetas propias: <code>input_1000</code> y <code>output_1000</code>.
+        </div>
+        <div class="warning-box" style="margin-top: 16px;">
+          <strong>¿Por qué carpetas nuevas?</strong> WordCount lee <strong>todos</strong> los archivos de la carpeta de entrada.
+          Si subieras <code>comentarios_1000.txt</code> a <code>/user/root/input</code>, se contaría junto con
+          <code>comentarios.txt</code> y los números saldrían mezclados (por ejemplo <code>java 203</code> en vez de <code>java 200</code>).
         </div>
 
         <div class="step-list" style="margin-top: 22px;">
@@ -728,17 +818,22 @@ util	2</pre>
             <div class="step__head">
               <div class="step__number">1</div>
               <div>
-                <h3 class="step__title">Copiar el archivo al contenedor</h3>
-                <p class="muted">Hazlo desde la carpeta donde tengas <code>comentarios_1000.txt</code>.</p>
+                <h3 class="step__title">Verificar que el archivo existe</h3>
+                <p class="muted">El proyecto está montado dentro del contenedor en <code>/workshop</code>: no hace falta copiar nada.</p>
               </div>
             </div>
-            <span class="context-tag">Terminal de tu computadora</span>
+            <span class="context-tag">Dentro del contenedor namenode</span>
             <div class="code-block">
               <div class="code-block__bar">
-                <span class="code-label">Copia al contenedor</span>
+                <span class="code-label">Validación</span>
                 <button class="copy-btn" data-copy-target="w12-group1">Copiar</button>
               </div>
-              <pre id="w12-group1">docker cp comentarios_1000.txt namenode:/comentarios_1000.txt</pre>
+              <pre id="w12-group1">head -n 5 /workshop/comentarios_1000.txt
+wc -l /workshop/comentarios_1000.txt</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> las primeras 5 líneas (empiezan igual que <code>comentarios.txt</code>:
+              <code>java dificil</code>, <code>java interesante</code>…) y <code>1000 /workshop/comentarios_1000.txt</code>.
             </div>
           </article>
 
@@ -746,17 +841,23 @@ util	2</pre>
             <div class="step__head">
               <div class="step__number">2</div>
               <div>
-                <h3 class="step__title">Entrar al contenedor namenode</h3>
-                <p class="muted">Desde aquí validarás el archivo antes de subirlo a HDFS.</p>
+                <h3 class="step__title">Subir el archivo a su propia carpeta en HDFS</h3>
+                <p class="muted">Una carpeta de entrada nueva, solo para este archivo.</p>
               </div>
             </div>
-            <span class="context-tag">Terminal de tu computadora</span>
+            <span class="context-tag">Dentro del contenedor namenode</span>
             <div class="code-block">
               <div class="code-block__bar">
-                <span class="code-label">Acceso</span>
+                <span class="code-label">HDFS</span>
                 <button class="copy-btn" data-copy-target="w12-group2">Copiar</button>
               </div>
-              <pre id="w12-group2">docker exec -it namenode bash</pre>
+              <pre id="w12-group2">hdfs dfs -mkdir -p /user/root/input_1000
+hdfs dfs -put -f /workshop/comentarios_1000.txt /user/root/input_1000/
+hdfs dfs -ls /user/root/input_1000</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>Found 1 items</code> con <code>comentarios_1000.txt</code> (14400 bytes).
+              Si ves 2 archivos, estás en la carpeta equivocada.
             </div>
           </article>
 
@@ -764,17 +865,21 @@ util	2</pre>
             <div class="step__head">
               <div class="step__number">3</div>
               <div>
-                <h3 class="step__title">Verificar que el archivo existe</h3>
-                <p class="muted">Basta con revisar las primeras líneas.</p>
+                <h3 class="step__title">Ejecutar WordCount sobre comentarios_1000.txt</h3>
+                <p class="muted">Mismo comando del paso 7, cambiando solo las carpetas de entrada y salida.</p>
               </div>
             </div>
             <span class="context-tag">Dentro del contenedor namenode</span>
             <div class="code-block">
               <div class="code-block__bar">
-                <span class="code-label">Validación</span>
+                <span class="code-label">MapReduce</span>
                 <button class="copy-btn" data-copy-target="w12-group3">Copiar</button>
               </div>
-              <pre id="w12-group3">cat /comentarios_1000.txt | head</pre>
+              <pre id="w12-group3">hdfs dfs -rm -r -f /user/root/output_1000
+hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar wordcount /user/root/input_1000 /user/root/output_1000</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>map 100% reduce 100%</code> y <code>Job job_... completed successfully</code>.
             </div>
           </article>
 
@@ -782,63 +887,94 @@ util	2</pre>
             <div class="step__head">
               <div class="step__number">4</div>
               <div>
-                <h3 class="step__title">Subir el archivo grande a HDFS</h3>
-                <p class="muted">Reutiliza la misma ruta de entrada usada en la práctica base.</p>
-              </div>
-            </div>
-            <span class="context-tag">Dentro del contenedor namenode</span>
-            <div class="code-block">
-              <div class="code-block__bar">
-                <span class="code-label">HDFS</span>
-                <button class="copy-btn" data-copy-target="w12-group4">Copiar</button>
-              </div>
-              <pre id="w12-group4">hdfs dfs -mkdir -p /user/root/input
-hdfs dfs -put -f /comentarios_1000.txt /user/root/input/
-hdfs dfs -ls /user/root/input</pre>
-            </div>
-          </article>
-
-          <article class="step">
-            <div class="step__head">
-              <div class="step__number">5</div>
-              <div>
-                <h3 class="step__title">Ejecutar WordCount sobre comentarios_1000.txt</h3>
-                <p class="muted">Limpia la salida anterior y vuelve a correr el job.</p>
-              </div>
-            </div>
-            <span class="context-tag">Dentro del contenedor namenode</span>
-            <div class="code-block">
-              <div class="code-block__bar">
-                <span class="code-label">MapReduce</span>
-                <button class="copy-btn" data-copy-target="w12-group5">Copiar</button>
-              </div>
-              <pre id="w12-group5">hdfs dfs -rm -r -f /user/root/output
-hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar wordcount /user/root/input /user/root/output</pre>
-            </div>
-          </article>
-
-          <article class="step">
-            <div class="step__head">
-              <div class="step__number">6</div>
-              <div>
                 <h3 class="step__title">Revisar el resultado final</h3>
-                <p class="muted">La salida seguirá apareciendo en el archivo principal del job.</p>
+                <p class="muted">El resultado queda en <code>/user/root/output_1000</code>.</p>
               </div>
             </div>
             <span class="context-tag">Dentro del contenedor namenode</span>
             <div class="code-block">
               <div class="code-block__bar">
                 <span class="code-label">Resultado</span>
-                <button class="copy-btn" data-copy-target="w12-group6">Copiar</button>
+                <button class="copy-btn" data-copy-target="w12-group4">Copiar</button>
               </div>
-              <pre id="w12-group6">hdfs dfs -cat /user/root/output/part-r-00000</pre>
+              <pre id="w12-group4">hdfs dfs -cat /user/root/output_1000/part-r-00000</pre>
+            </div>
+            <div class="result-box">
+              <strong>Resultado esperado</strong> (24 palabras):
+              <pre style="background: var(--code-bg); border-radius: 12px; margin-top: 8px;">archivo	50
+big	100
+cluster	50
+consulta	50
+data	100
+datos	250
+dificil	100
+distribuido	50
+docker	200
+hadoop	150
+hdfs	100
+interesante	100
+java	200
+mapreduce	50
+nodo	50
+proceso	50
+python	50
+rapido	50
+recursos	50
+spark	100
+sql	50
+util	100
+utiles	50
+yarn	50</pre>
             </div>
           </article>
         </div>
 
-        <div class="warning-box" style="margin-top: 18px;">
-          <strong>Si trabajas en grupo:</strong> comparen el tiempo de ejecución, la cantidad de palabras distintas y las
-          palabras más frecuentes entre <code>comentarios.txt</code> y <code>comentarios_1000.txt</code>.
+        <h3 style="margin-top: 24px;">Preguntas para el grupo</h3>
+        <ul class="plain-list">
+          <li>¿Cuántas palabras distintas hay en cada archivo (9 y 24)? ¿Qué palabras nuevas aparecen?</li>
+          <li>¿Cuáles son las 3 palabras más frecuentes en <code>comentarios_1000.txt</code>?</li>
+          <li><code>comentarios_1000.txt</code> tiene 20 frases distintas repetidas 50 veces cada una. ¿Cómo se nota eso en los conteos?</li>
+          <li>En YARN (<code>http://localhost:8088</code>) comparen cuánto tardó cada job <code>word count</code>.
+            Los dos tardan casi lo mismo (unos 20 segundos). ¿Por qué? Pista: el archivo grande pesa solo 14 KB, así que casi todo
+            el tiempo se va en arrancar el job, no en contar. MapReduce conviene cuando los datos son realmente grandes.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="errores">
+        <h2>Errores Comunes</h2>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Name node is in safe mode</h3>
+            <p>HDFS acaba de arrancar. Sal con <code>exit</code>, ejecuta el comando "Esperar a HDFS" del paso 1 y vuelve a entrar (paso 2).</p>
+          </article>
+          <article class="mini-card">
+            <h3>Output directory ... already exists</h3>
+            <p>La carpeta de salida quedó de un intento anterior. Bórrala con el paso 6 (o el <code>-rm</code> del desafío) y repite el job.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Input path does not exist</h3>
+            <p>El archivo no se subió a HDFS. Repite el paso 5 (o el paso 2 del desafío) y revisa la ruta con <code>hdfs dfs -ls</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Los números del desafío salen +1, +2 o +3</h3>
+            <p>Subiste <code>comentarios_1000.txt</code> a <code>/user/root/input</code> y se contó junto con <code>comentarios.txt</code>. Usa las carpetas <code>input_1000</code> y <code>output_1000</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>hdfs: command not found</h3>
+            <p>Estás en la terminal de tu computadora, no dentro del contenedor. Ejecuta el paso 2 y espera el prompt <code>root@xxxx:/#</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Conflict: container name already in use</h3>
+            <p>Tienes levantado el stack de <code>docker-hadoop</code> (Semana 5-6). Apágalo desde esa carpeta con <code>docker compose down</code> y vuelve al paso 1.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Ubuntu: permission denied ... docker.sock</h3>
+            <p>Antepón <code>sudo</code> a los comandos <code>docker</code>, o ejecuta una vez <code>sudo usermod -aG docker $USER</code> y vuelve a iniciar sesión.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Cannot connect to the Docker daemon</h3>
+            <p>Docker no está encendido. En Windows/macOS abre Docker Desktop y espera a que diga <em>running</em>; en Ubuntu usa <code>sudo systemctl start docker</code>.</p>
+          </article>
         </div>
       </section>
     </div>
