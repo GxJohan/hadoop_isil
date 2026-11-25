@@ -404,14 +404,14 @@
         <p class="eyebrow">Curso de Big Data - ISIL</p>
         <h1>Semana 13 - PA4: Desafíos y Tendencias en Big Data</h1>
         <p class="subtitle">
-          Taller práctico grupal y calificado. En lugar de solo leer sobre los desafíos del Big Data, tu grupo los va a
+          Taller práctico grupal y calificado de <strong>30 minutos</strong>. En lugar de solo leer sobre los desafíos del Big Data, tu grupo los va a
           <strong>provocar y medir</strong> en su propio clúster Hadoop con Docker: archivos partidos en bloques, un nodo que se cae,
           datos sucios que hay que detectar con MapReduce y código generado por IA que hay que verificar antes de confiar en él.
         </p>
         <div class="hero__badges">
           <span class="badge">Semana 13</span>
           <span class="badge">PA4 - 15%</span>
-          <span class="badge">Trabajo grupal</span>
+          <span class="badge">Trabajo grupal - 30 min</span>
           <span class="badge">Hadoop + Docker</span>
           <span class="badge">Sin descargas nuevas</span>
         </div>
@@ -467,8 +467,8 @@
             <p>Docker Desktop levantado, con al menos 6 GB de RAM (Settings, Resources).</p>
           </article>
           <article class="mini-card">
-            <h3>4. Una PC por integrante</h3>
-            <p>Cada integrante levanta su clúster. Así, si una PC falla, el grupo sigue trabajando.</p>
+            <h3>4. Bloque base antes de los 30 min</h3>
+            <p>Cada integrante deja su clúster levantado y el dataset en HDFS (pasos 1 y 2) <strong>antes</strong> de que empiece el tiempo.</p>
           </article>
         </div>
 
@@ -517,7 +517,7 @@
           </table>
         </div>
 
-        <h3 style="margin-top: 24px;">Tendencias para tu informe</h3>
+        <h3 style="margin-top: 24px;">Tendencias para tu reflexión</h3>
         <div class="mini-grid">
           <article class="mini-card">
             <h3>Contenedores y nube</h3>
@@ -543,31 +543,39 @@
       </section>
 
       <section class="card" id="grupos">
-        <h2>Organización del Grupo</h2>
+        <h2>Organización del Grupo (30 minutos)</h2>
         <p class="section-intro">
-          Grupos de 3 a 5 integrantes. Todos ejecutan el bloque base en su PC; luego se reparten los laboratorios, pero
-          <strong>cualquier integrante debe poder explicar cualquier laboratorio</strong> el día de la revisión.
+          Grupos de 3 o 4 integrantes. Los laboratorios son <strong>independientes</strong>: cada integrante hace el suyo en su propia PC,
+          al mismo tiempo. Pero cualquier integrante debe poder explicar cualquier laboratorio.
         </p>
         <div class="mini-grid">
           <article class="mini-card">
-            <h3>Infraestructura</h3>
-            <p>Levanta el clúster, lidera los labs 1 y 2 y resuelve errores de Docker.</p>
+            <h3>Integrante A</h3>
+            <p>Lab 1 (bloques) y Lab 2 (caída del datanode). Son cortos y van seguidos.</p>
           </article>
           <article class="mini-card">
-            <h3>Procesamiento</h3>
-            <p>Lidera los labs 3 y 4 (jobs MapReduce en YARN).</p>
+            <h3>Integrante B</h3>
+            <p>Lab 3 (auditoría de calidad con MapReduce).</p>
           </article>
           <article class="mini-card">
-            <h3>Analista</h3>
-            <p>Interpreta resultados y responde las preguntas de cada laboratorio.</p>
+            <h3>Integrante C</h3>
+            <p>Lab 4 (mapper generado por IA).</p>
           </article>
           <article class="mini-card">
-            <h3>Documentador</h3>
-            <p>Junta capturas y arma el informe final con desafíos y tendencias.</p>
+            <h3>Integrante D (si son 4)</h3>
+            <p>Arma el documento de entrega, junta capturas y redacta la reflexión.</p>
           </article>
         </div>
-        <div class="highlight" style="margin-top: 16px;">
-          <strong>Consejo:</strong> guarden cada comando y su salida en un documento compartido mientras trabajan. Así el informe se arma solo.
+        <div class="table-wrap" style="margin-top: 16px;">
+          <table class="data-table">
+            <thead><tr><th>Minuto</th><th>Qué hacen</th></tr></thead>
+            <tbody>
+              <tr><td>0 - 3</td><td>Confirmar que todos tienen el clúster arriba y el CSV en <code>/data</code> (bloque base). Repartir labs.</td></tr>
+              <tr><td>3 - 20</td><td>Cada uno ejecuta su laboratorio y toma capturas de los resultados.</td></tr>
+              <tr><td>20 - 27</td><td>Responder la pregunta de cada lab y la reflexión de 3 líneas en el documento compartido.</td></tr>
+              <tr><td>27 - 30</td><td>Entregar el documento. El docente hace una pregunta oral a un integrante al azar.</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -719,12 +727,7 @@ docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -du -h /data/ventas_ecommerc
           </article>
         </div>
         <div class="highlight" style="margin-top: 16px;">
-          <strong>Preguntas del Lab 1 (responder en el informe):</strong>
-          <ol class="plain-list">
-            <li>¿Por qué el archivo de 16 MB tiene 3 bloques y el último bloque es más pequeño que los otros dos?</li>
-            <li>Si el dataset pesara 1 TB, ¿cuántos bloques de 128 MB tendría? ¿Y cuánto espacio ocuparía con replicación 3?</li>
-            <li>¿Qué ventaja tiene partir el archivo en más bloques cuando se procesa con MapReduce? ¿Y qué costo tiene para el namenode?</li>
-          </ol>
+          <strong>Pregunta del Lab 1:</strong> Si el dataset pesara 1 TB, ¿cuántos bloques de 128 MB tendría y cuánto espacio ocuparía con replicación 3?
         </div>
       </section>
 
@@ -753,7 +756,7 @@ docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -du -h /data/ventas_ecommerc
                 <span class="code-label">Comando</span>
                 <button class="copy-btn" data-copy-target="w13-step6">Copiar</button>
               </div>
-              <pre id="w13-step6">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -head /pa4/bloques/ventas_16m.csv</pre>
+              <pre id="w13-step6">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -head /data/ventas_ecommerce_peru.csv</pre>
             </div>
             <div class="result-box">
               <strong>Debes ver:</strong> el encabezado del CSV y las primeras filas de pedidos.
@@ -775,7 +778,7 @@ docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -du -h /data/ventas_ecommerc
                 <button class="copy-btn" data-copy-target="w13-step7">Copiar</button>
               </div>
               <pre id="w13-step7">docker stop datanode
-docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -head /pa4/bloques/ventas_16m.csv</pre>
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -head /data/ventas_ecommerce_peru.csv</pre>
             </div>
             <div class="result-box">
               <strong>Debes ver un error</strong> parecido a:
@@ -832,7 +835,7 @@ docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfsadmin -safemode wait</pre>
                 <span class="code-label">Comando</span>
                 <button class="copy-btn" data-copy-target="w13-step9b">Copiar</button>
               </div>
-              <pre id="w13-step9b">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -head /pa4/bloques/ventas_16m.csv</pre>
+              <pre id="w13-step9b">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -head /data/ventas_ecommerce_peru.csv</pre>
             </div>
             <div class="result-box">
               <strong>Debes ver:</strong> otra vez las filas del CSV. No se perdió nada porque el disco (volumen de Docker) seguía intacto.
@@ -841,12 +844,7 @@ docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfsadmin -safemode wait</pre>
           </article>
         </div>
         <div class="highlight" style="margin-top: 16px;">
-          <strong>Preguntas del Lab 2:</strong>
-          <ol class="plain-list">
-            <li>¿Por qué en este clúster la caída de un solo contenedor deja los datos inaccesibles? ¿Qué cambiaría con 3 datanodes y replicación 3?</li>
-            <li>¿Por qué crees que Hadoop espera varios minutos antes de declarar muerto un datanode en lugar de hacerlo al instante?</li>
-            <li>Si el disco del datanode se hubiera dañado de verdad (no solo apagado), ¿qué habría pasado con el archivo de replicación 1?</li>
-          </ol>
+          <strong>Pregunta del Lab 2:</strong> ¿Por qué en este clúster la caída de un solo contenedor deja los datos inaccesibles? ¿Qué cambiaría con 3 datanodes y replicación 3?
         </div>
       </section>
 
@@ -988,12 +986,7 @@ hdfs dfs -cat /output_calidad/part-00000</pre>
           </article>
         </div>
         <div class="highlight" style="margin-top: 16px;">
-          <strong>Preguntas del Lab 3:</strong>
-          <ol class="plain-list">
-            <li>Abre <code>week13/ventas_sucias.csv</code> en tu editor e identifica qué fila provoca cada error. ¿Cuál de los 9 errores sería el más peligroso para un reporte de ingresos?</li>
-            <li>El pedido <code>2000001</code> aparece <strong>dos veces</strong> y el job lo cuenta como válido. ¿Por qué el mapper no puede detectar duplicados mirando una fila a la vez? Propón cómo hacerlo con MapReduce (pista: ¿qué clave emitirías?).</li>
-            <li>¿Por qué se lanzaron 3 tareas map? Relaciónalo con el tamaño de bloque del Lab 1.</li>
-          </ol>
+          <strong>Pregunta del Lab 3:</strong> El pedido <code>2000001</code> aparece <strong>dos veces</strong> en <code>ventas_sucias.csv</code> y el job lo cuenta como válido. ¿Por qué el mapper no puede detectar duplicados mirando una fila a la vez?
         </div>
       </section>
 
@@ -1084,7 +1077,7 @@ hdfs dfs -cat /output_pago_ia/part-00000</pre>
           </article>
         </div>
         <div class="warning-box" style="margin-top: 16px;">
-          <strong>¿No coincide o da error? Eso también es un buen resultado para el informe.</strong> Fallas típicas del código de IA en este clúster:
+          <strong>¿No coincide o da error? Eso también cuenta: anótenlo en la entrega.</strong> Fallas típicas del código de IA en este clúster:
           <ul class="plain-list">
             <li>Usa <code>f"..."</code> (f-strings): el contenedor tiene <strong>Python 3.5</strong>, que no las soporta. Sale <code>SyntaxError</code>.</li>
             <li>No salta el encabezado: aparece una fila <code>metodo_pago 1</code>.</li>
@@ -1094,40 +1087,34 @@ hdfs dfs -cat /output_pago_ia/part-00000</pre>
               se pierde un pedido real y sale <code>ContraEntrega 34149</code> en lugar de <code>34150</code>. La forma correcta es saltar la línea
               que empieza con <code>id_pedido</code>, como hace <code>mapper_calidad_ventas.py</code>.</li>
           </ul>
-          Corrijan el código (a mano o pidiéndole a la IA que lo arregle, indicándole el error) hasta que coincida, y documenten cada intento.
+          Corrijan el código (a mano o pidiéndole a la IA que lo arregle, indicándole el error) hasta que coincida, y anoten qué falló.
         </div>
         <div class="highlight" style="margin-top: 16px;">
-          <strong>Preguntas del Lab 4:</strong>
-          <ol class="plain-list">
-            <li>¿El código de la IA funcionó a la primera? Si no, ¿qué error tuvo y cómo lo detectaron?</li>
-            <li>¿Qué información le faltó a la IA para acertar? Reescriban el prompt para que funcione al primer intento.</li>
-            <li>Sin la tabla de resultado verificado, ¿cómo podrían saber si un resultado generado por IA es correcto? Propongan dos formas.</li>
-          </ol>
+          <strong>Pregunta del Lab 4:</strong> ¿El código de la IA coincidió con el resultado verificado a la primera? Si no, ¿qué error tuvo y cómo lo corrigieron?
         </div>
       </section>
 
       <section class="card" id="entrega">
         <h2>Entrega del Grupo y Rúbrica (PA4)</h2>
         <p class="section-intro">
-          Un solo informe por grupo (PDF) con capturas de las terminales, más una exposición corta en clase.
+          Un solo documento compartido por grupo (Word, Google Docs o PDF), entregado al minuto 30. Sin informe largo ni exposición.
         </p>
         <ul class="plain-list">
-          <li><strong>Portada:</strong> integrantes y rol de cada uno.</li>
-          <li><strong>Labs 1 a 4:</strong> captura de cada paso con su resultado y respuestas a las preguntas de cada laboratorio.</li>
-          <li><strong>Lab 4:</strong> captura del prompt, del código que dio la IA, de cada intento y del resultado final.</li>
-          <li><strong>Reflexión final (1 página):</strong> los 3 desafíos de Big Data que vivieron en el taller, 2 tendencias de la sección
-            <a href="#tema">Desafíos y tendencias</a> que resolverían esos problemas y una estrategia concreta para una empresa peruana.</li>
-          <li><strong>Exposición:</strong> 5 minutos por grupo. El docente elige al expositor al azar.</li>
+          <li><strong>Encabezado:</strong> integrantes y qué laboratorio hizo cada uno.</li>
+          <li><strong>Por cada lab:</strong> 1 o 2 capturas con el resultado esperado y la respuesta a su pregunta (2 o 3 líneas).</li>
+          <li><strong>Lab 4:</strong> además, captura del código que dio la IA.</li>
+          <li><strong>Reflexión (3 líneas):</strong> qué desafío del Big Data les pareció más crítico y qué tendencia de la sección
+            <a href="#tema">Desafíos y tendencias</a> lo resolvería.</li>
         </ul>
         <div class="table-wrap" style="margin-top: 16px;">
           <table class="data-table">
             <thead><tr><th>Criterio</th><th>Puntos</th><th>Logrado cuando...</th></tr></thead>
             <tbody>
-              <tr><td>Lab 1 - Volumen</td><td>4</td><td>Muestran 1 frente a 3 bloques, la replicación 3 frente a 1 y responden las 3 preguntas con cálculos.</td></tr>
-              <tr><td>Lab 2 - Fallos</td><td>4</td><td>Evidencian el error con el datanode caído, el <code>Last contact</code> detenido y la recuperación; explican el porqué.</td></tr>
-              <tr><td>Lab 3 - Veracidad</td><td>4</td><td>El job da los totales esperados, identifican la fila de cada error y proponen cómo detectar duplicados.</td></tr>
-              <tr><td>Lab 4 - IA</td><td>4</td><td>Resultado igual al verificado, intentos documentados y prompt mejorado.</td></tr>
-              <tr><td>Reflexión y exposición</td><td>4</td><td>Conectan lo vivido con desafíos y tendencias reales; cualquier integrante explica cualquier lab.</td></tr>
+              <tr><td>Lab 1 - Volumen</td><td>4</td><td>Captura de <code>fsck</code> con 1 frente a 3 bloques y cálculo correcto para 1 TB.</td></tr>
+              <tr><td>Lab 2 - Fallos</td><td>4</td><td>Capturas del error con el datanode caído y de la lectura recuperada; respuesta justificada.</td></tr>
+              <tr><td>Lab 3 - Veracidad</td><td>4</td><td>Salida del job igual a la esperada y explicación de los duplicados.</td></tr>
+              <tr><td>Lab 4 - IA</td><td>4</td><td>Resultado igual al verificado (o error detectado y corregido) y respuesta a la pregunta.</td></tr>
+              <tr><td>Reflexión y pregunta oral</td><td>4</td><td>Reflexión coherente y el integrante elegido al azar explica un lab que no hizo.</td></tr>
               <tr><td><strong>Total</strong></td><td><strong>20</strong></td><td></td></tr>
             </tbody>
           </table>
