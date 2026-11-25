@@ -1,0 +1,12 @@
+id_pedido,fecha_pedido,hora_pedido,id_cliente,departamento,categoria,producto,precio_unitario,cantidad,descuento_pct,monto_total,metodo_pago,canal,estado,dias_entrega,calificacion
+2000001,2025-12-01,10,150001,Lima,Moda,Zapatillas,259.90,1,20,207.92,Yape,App,Entregado,3,5
+2000002,2025-12-01,11,150002,Cusco,Hogar,Licuadora
+2000003,2025-12-01,12,150003,Piura,Tecnologia,Laptop,abc,1,0,2999.00,Credito,Web,Entregado,5,
+2000004,2025-12-02,09,150004,Lima,Belleza,Perfume,180.00,2,10,999.99,Plin,App,Entregado,2,4
+2000005,2025-12-02,15,150005,Arequipa,Libros,Novela,45.00,1,0,45.00,Debito,Web,Cancelado,4,
+2000006,2025-12-03,18,150006,Callao,Deportes,Pelota,89.90,1,0,89.90,Yape,WhatsApp,Entregado,,3
+2000007,2025-12-03,20,150007,Lima,Juguetes,Lego,199.90,1,0,199.90,Credito,Marketplace,Entregado,6,9
+2000008,2025-12-04,08,150008,Junin,Supermercado,Aceite,12.50,4,0,50.00,PagoEfectivo,Web,Perdido,7,
+2000009,2025-12-04,13,150009,Tacna,Moda,Polo,39.90,0,0,0.00,Yape,App,Entregado,4,2
+2000001,2025-12-01,10,150001,Lima,Moda,Zapatillas,259.90,1,20,207.92,Yape,App,Entregado,3,5
+2000010;2025-12-05;16;150010;Lima;Hogar;Sarten;79.90;1;0;79.90;Plin;Web;Entregado;2;4

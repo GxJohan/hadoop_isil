@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 13 - PA4: Desafíos y Tendencias en Big Data</title>
+  <style>
+    :root {
+      --bg: #f4fbff;
+      --primary: #00a6d6;
+      --primary-dark: #0077a3;
+      --primary-soft: #dff6ff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --card: #ffffff;
+      --border: #bfe9f5;
+      --code-bg: #0f172a;
+      --code-text: #e0f2fe;
+      --success: #0f766e;
+      --warning: #b45309;
+      --shadow: 0 18px 45px rgba(0, 119, 163, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(0, 166, 214, 0.15), transparent 28%),
+        radial-gradient(circle at top right, rgba(0, 119, 163, 0.12), transparent 24%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 28%, var(--bg) 100%);
+      font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+      line-height: 1.65;
+    }
+
+    .container {
+      width: min(1000px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 48px 0 32px;
+    }
+
+    .hero__panel,
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(191, 233, 245, 0.95);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero__panel {
+      padding: 34px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin-top: 0;
+      color: #0f3351;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+
+    .subtitle,
+    .section-intro,
+    .muted {
+      color: var(--muted);
+    }
+
+    .hero__badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .logo-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .logo-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fdff 100%);
+    }
+
+    .logo-card img {
+      max-width: 100%;
+      max-height: 72px;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .badge,
+    .context-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quick-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 251, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(191, 233, 245, 0.85);
+    }
+
+    .quick-nav__inner {
+      width: min(1000px, calc(100% - 32px));
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 0;
+    }
+
+    .quick-nav a {
+      text-decoration: none;
+      color: var(--primary-dark);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    main {
+      padding: 28px 0 52px;
+    }
+
+    .stack,
+    .step-list,
+    .mini-grid {
+      display: grid;
+      gap: 22px;
+    }
+
+    .card {
+      padding: 28px;
+    }
+
+    .mini-grid {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .mini-card,
+    .step {
+      padding: 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fdff 100%);
+    }
+
+    .highlight {
+      border-left: 5px solid var(--primary);
+      background: var(--primary-soft);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      color: #0d425c;
+    }
+
+    .warning-box {
+      border-left: 5px solid #f59e0b;
+      background: #fff7ed;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      color: #7c2d12;
+    }
+
+    .step__head {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .step__number {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .step__title {
+      margin: 0;
+      font-size: 1.28rem;
+    }
+
+    .code-block {
+      position: relative;
+      margin: 14px 0 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: var(--code-bg);
+    }
+
+    .code-block__bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.82);
+      border-bottom: 1px solid rgba(224, 242, 254, 0.12);
+    }
+
+    .code-label {
+      color: #bae6fd;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid rgba(224, 242, 254, 0.28);
+      background: rgba(14, 165, 233, 0.18);
+      color: #e0f2fe;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    code,
+    pre {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    .result-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid #bae6fd;
+      background: linear-gradient(180deg, #effbff 0%, #f8feff 100%);
+    }
+
+    .result-box strong {
+      color: var(--success);
+    }
+
+    .plain-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+    }
+
+    .plain-list li {
+      margin-bottom: 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .data-table,
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th {
+      background: var(--primary-soft);
+      color: #0d425c;
+      white-space: nowrap;
+    }
+
+    .data-table td:first-child,
+    .data-table td:nth-child(2) {
+      white-space: nowrap;
+    }
+
+    .result-table th,
+    .result-table td {
+      padding: 6px 12px;
+      text-align: left;
+      border-bottom: 1px solid #cdeaf5;
+    }
+
+    .result-table th {
+      color: #0d425c;
+    }
+
+    .result-table .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    footer {
+      padding: 0 0 36px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 760px) {
+      .hero__panel,
+      .card {
+        padding: 22px;
+      }
+
+      .quick-nav__inner {
+        justify-content: center;
+      }
+
+      .code-block__bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .copy-btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero__panel">
+        <p class="eyebrow">Curso de Big Data - ISIL</p>
+        <h1>Semana 13 - PA4: Desafíos y Tendencias en Big Data</h1>
+        <p class="subtitle">
+          Taller práctico grupal y calificado. En lugar de solo leer sobre los desafíos del Big Data, tu grupo los va a
+          <strong>provocar y medir</strong> en su propio clúster Hadoop con Docker: archivos partidos en bloques, un nodo que se cae,
+          datos sucios que hay que detectar con MapReduce y código generado por IA que hay que verificar antes de confiar en él.
+        </p>
+        <div class="hero__badges">
+          <span class="badge">Semana 13</span>
+          <span class="badge">PA4 - 15%</span>
+          <span class="badge">Trabajo grupal</span>
+          <span class="badge">Hadoop + Docker</span>
+          <span class="badge">Sin descargas nuevas</span>
+        </div>
+        <div class="logo-strip" aria-label="Logos oficiales">
+          <div class="logo-card">
+            <img
+              src="https://hadoop.apache.org/hadoop-logo.jpg"
+              alt="Logo oficial de Apache Hadoop"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="quick-nav" aria-label="Navegación rápida">
+    <div class="quick-nav__inner">
+      <a href="#antes">Antes de empezar</a>
+      <a href="#tema">Desafíos y tendencias</a>
+      <a href="#grupos">Organización</a>
+      <a href="#base">Bloque base</a>
+      <a href="#lab1">Lab 1</a>
+      <a href="#lab2">Lab 2</a>
+      <a href="#lab3">Lab 3</a>
+      <a href="#lab4">Lab 4 (IA)</a>
+      <a href="#entrega">Entrega y rúbrica</a>
+      <a href="#errores">Errores comunes</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container stack">
+      <section class="card" id="antes">
+        <h2>Antes de Empezar</h2>
+        <p class="section-intro">
+          Este taller usa <strong>el mismo clúster de las semanas 7, 9 y 10</strong> (<code>docker-compose.week7.yml</code>) y el dataset
+          <code>ventas_ecommerce_peru.csv</code> de la Semana 10. No hay que descargar ninguna imagen nueva.
+        </p>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>1. Actualiza el proyecto</h3>
+            <p>Trae los archivos nuevos de esta semana (carpeta <code>week13</code>):</p>
+            <pre style="background: var(--code-bg); border-radius: 12px;">git pull</pre>
+          </article>
+          <article class="mini-card">
+            <h3>2. Revisa los archivos</h3>
+            <p>En la raíz <code>hadoop_isil</code> deben existir <code>ventas_ecommerce_peru.csv</code>, <code>week13/ventas_sucias.csv</code> y <code>week13/scripts/mapper_calidad_ventas.py</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>3. Docker encendido</h3>
+            <p>Docker Desktop levantado, con al menos 6 GB de RAM (Settings, Resources).</p>
+          </article>
+          <article class="mini-card">
+            <h3>4. Una PC por integrante</h3>
+            <p>Cada integrante levanta su clúster. Así, si una PC falla, el grupo sigue trabajando.</p>
+          </article>
+        </div>
+
+        <h3 style="margin-top: 24px;">Abre la terminal según tu sistema</h3>
+        <p class="muted">
+          Los comandos <code>docker</code> de esta guía están en <strong>una sola línea</strong> y con comillas dobles: funcionan igual en
+          CMD, PowerShell, macOS y Ubuntu. Solo cambia cómo entras a la carpeta.
+        </p>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Windows - CMD</h3>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd /d C:\Users\TU_USUARIO\hadoop_isil</pre>
+          </article>
+          <article class="mini-card">
+            <h3>Windows - PowerShell</h3>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd C:\Users\TU_USUARIO\hadoop_isil</pre>
+          </article>
+          <article class="mini-card">
+            <h3>macOS</h3>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd ~/hadoop_isil</pre>
+          </article>
+          <article class="mini-card">
+            <h3>Ubuntu</h3>
+            <pre style="background: var(--code-bg); border-radius: 12px;">cd ~/hadoop_isil</pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="tema">
+        <h2>Desafíos y Tendencias: qué vas a practicar</h2>
+        <p class="section-intro">
+          Cada laboratorio convierte un desafío real del Big Data en algo que puedes ver en tu terminal.
+          Al final, tu grupo conecta lo que vivió con las tendencias actuales del sector.
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Laboratorio</th><th>Desafío</th><th>Qué vas a comprobar</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Lab 1</td><td>Volumen y escalabilidad</td><td>Cómo HDFS parte un archivo en bloques y por qué un clúster de un solo nodo no cumple la replicación.</td></tr>
+              <tr><td>Lab 2</td><td>Disponibilidad y tolerancia a fallos</td><td>Qué pasa con tus datos si se cae el único datanode y cuánto tarda Hadoop en darse cuenta.</td></tr>
+              <tr><td>Lab 3</td><td>Veracidad (calidad de datos)</td><td>Cómo un job MapReduce audita 500 000 registros y encuentra los datos sucios escondidos.</td></tr>
+              <tr><td>Lab 4</td><td>Influencia de la IA</td><td>Que el código generado por IA puede fallar y hay que validarlo contra un resultado conocido.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top: 24px;">Tendencias para tu informe</h3>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Contenedores y nube</h3>
+            <p>Clústeres que se crean y destruyen en minutos (Docker, Kubernetes, servicios gestionados). Es justo lo que haces con <code>docker compose</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Data Lakehouse</h3>
+            <p>Almacenamiento barato tipo HDFS u objeto (S3) con formatos columnares (Parquet, Iceberg, Delta) y consultas SQL encima.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Tiempo real</h3>
+            <p>Del procesamiento por lotes (MapReduce) al streaming (Kafka, Flink, Spark Streaming) para decidir en segundos.</p>
+          </article>
+          <article class="mini-card">
+            <h3>IA y Big Data</h3>
+            <p>Los modelos de IA necesitan muchos datos de calidad, y la IA generativa ya escribe consultas y código para analistas.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Gobierno y privacidad</h3>
+            <p>Calidad, trazabilidad y protección de datos personales (en Perú, Ley 29733) como requisito, no como extra.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="grupos">
+        <h2>Organización del Grupo</h2>
+        <p class="section-intro">
+          Grupos de 3 a 5 integrantes. Todos ejecutan el bloque base en su PC; luego se reparten los laboratorios, pero
+          <strong>cualquier integrante debe poder explicar cualquier laboratorio</strong> el día de la revisión.
+        </p>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Infraestructura</h3>
+            <p>Levanta el clúster, lidera los labs 1 y 2 y resuelve errores de Docker.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Procesamiento</h3>
+            <p>Lidera los labs 3 y 4 (jobs MapReduce en YARN).</p>
+          </article>
+          <article class="mini-card">
+            <h3>Analista</h3>
+            <p>Interpreta resultados y responde las preguntas de cada laboratorio.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Documentador</h3>
+            <p>Junta capturas y arma el informe final con desafíos y tendencias.</p>
+          </article>
+        </div>
+        <div class="highlight" style="margin-top: 16px;">
+          <strong>Consejo:</strong> guarden cada comando y su salida en un documento compartido mientras trabajan. Así el informe se arma solo.
+        </div>
+      </section>
+
+      <section class="card" id="base">
+        <h2>Bloque Base: clúster y dataset listos</h2>
+        <p class="section-intro">Igual que en la Semana 10. Si ya tienes el clúster y el archivo en HDFS, igual ejecútalo: no rompe nada.</p>
+        <div class="step-list">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">1</div>
+              <div>
+                <h3 class="step__title">Levantar el clúster y esperar a HDFS</h3>
+                <p class="muted">Desde la raíz <code>hadoop_isil</code>.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comandos</span>
+                <button class="copy-btn" data-copy-target="w13-step1">Copiar</button>
+              </div>
+              <pre id="w13-step1">docker compose -f docker-compose.week7.yml up --build -d
+docker compose -f docker-compose.week7.yml ps
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfsadmin -safemode wait</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> los 5 contenedores (<code>namenode</code>, <code>datanode</code>, <code>resourcemanager</code>,
+              <code>nodemanager</code>, <code>historyserver</code>) y al final <code>Safe mode is OFF</code>.
+              Si sale <code>Connection refused</code>, espera 20 segundos y repite solo el último comando.
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">2</div>
+              <div>
+                <h3 class="step__title">Subir el dataset a HDFS</h3>
+                <p class="muted">El mismo archivo de la Semana 10, en <code>/data</code>.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comandos</span>
+                <button class="copy-btn" data-copy-target="w13-step2">Copiar</button>
+              </div>
+              <pre id="w13-step2">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -mkdir -p /data
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -put -f /workshop/ventas_ecommerce_peru.csv /data/
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -ls -h /data</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>/data/ventas_ecommerce_peru.csv</code> con unos <code>47.0 M</code>.
+              Las líneas <code>INFO</code> son normales.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="lab1">
+        <h2>Lab 1 - Volumen: bloques y replicación</h2>
+        <p class="section-intro">
+          HDFS no guarda archivos enteros: los parte en <strong>bloques</strong> (128 MB por defecto) y copia cada bloque en varios
+          datanodes (3 réplicas por defecto). Así escala a petabytes. Vamos a ver cómo se reparte tu archivo de 47 MB.
+        </p>
+        <div class="step-list">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">3</div>
+              <div>
+                <h3 class="step__title">Mismo archivo, dos tamaños de bloque</h3>
+                <p class="muted">Subimos una copia indicando bloques de 16 MB en lugar de 128 MB.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comandos</span>
+                <button class="copy-btn" data-copy-target="w13-step3">Copiar</button>
+              </div>
+              <pre id="w13-step3">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -mkdir -p /pa4/bloques
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -D dfs.blocksize=16m -put -f /workshop/ventas_ecommerce_peru.csv /pa4/bloques/ventas_16m.csv
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -stat "%n bloque=%o replicas=%r bytes=%b" /data/ventas_ecommerce_peru.csv /pa4/bloques/ventas_16m.csv</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong>
+              <pre style="background: var(--code-bg); border-radius: 12px; margin-top: 8px;">ventas_ecommerce_peru.csv bloque=134217728 replicas=3 bytes=49247474
+ventas_16m.csv bloque=16777216 replicas=3 bytes=49247474</pre>
+              Mismo contenido (49 247 474 bytes), distinto tamaño de bloque: 128 MB frente a 16 MB.
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">4</div>
+              <div>
+                <h3 class="step__title">Inspeccionar los bloques con fsck</h3>
+                <p class="muted"><code>fsck</code> es el "chequeo médico" de HDFS.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comandos</span>
+                <button class="copy-btn" data-copy-target="w13-step4">Copiar</button>
+              </div>
+              <pre id="w13-step4">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs fsck /data/ventas_ecommerce_peru.csv -files -blocks
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs fsck /pa4/bloques/ventas_16m.csv -files -blocks -locations</pre>
+            </div>
+            <div class="result-box">
+              <strong>Busca en la salida:</strong>
+              <div class="table-wrap">
+                <table class="result-table">
+                  <thead><tr><th>Dato</th><th>Archivo de 128 MB</th><th>Archivo de 16 MB</th></tr></thead>
+                  <tbody>
+                    <tr><td>Total blocks (validated)</td><td class="num">1</td><td class="num">3</td></tr>
+                    <tr><td>Under-replicated blocks</td><td class="num">1 (100.0 %)</td><td class="num">3 (100.0 %)</td></tr>
+                    <tr><td>Status</td><td>HEALTHY</td><td>HEALTHY</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              También verás <code>Target Replicas is 3 but found 1 live replica(s)</code>: HDFS quiere 3 copias, pero tu clúster
+              tiene un solo datanode, así que solo existe 1. Con <code>-locations</code> ves la IP del datanode donde vive cada bloque.
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">5</div>
+              <div>
+                <h3 class="step__title">Ajustar la replicación a la realidad del clúster</h3>
+                <p class="muted">Cambiamos a 1 réplica solo la copia de 16 MB y comparamos el espacio usado.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comandos</span>
+                <button class="copy-btn" data-copy-target="w13-step5">Copiar</button>
+              </div>
+              <pre id="w13-step5">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -setrep -w 1 /pa4/bloques/ventas_16m.csv
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -du -h /data/ventas_ecommerce_peru.csv /pa4/bloques/ventas_16m.csv</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> <code>Replication 1 set</code> y luego:
+              <pre style="background: var(--code-bg); border-radius: 12px; margin-top: 8px;">47.0 M  140.9 M  /data/ventas_ecommerce_peru.csv
+47.0 M  47.0 M   /pa4/bloques/ventas_16m.csv</pre>
+              La primera columna es el tamaño real; la segunda, el espacio que HDFS reserva contando réplicas (47 x 3 = 141).
+            </div>
+          </article>
+        </div>
+        <div class="highlight" style="margin-top: 16px;">
+          <strong>Preguntas del Lab 1 (responder en el informe):</strong>
+          <ol class="plain-list">
+            <li>¿Por qué el archivo de 16 MB tiene 3 bloques y el último bloque es más pequeño que los otros dos?</li>
+            <li>Si el dataset pesara 1 TB, ¿cuántos bloques de 128 MB tendría? ¿Y cuánto espacio ocuparía con replicación 3?</li>
+            <li>¿Qué ventaja tiene partir el archivo en más bloques cuando se procesa con MapReduce? ¿Y qué costo tiene para el namenode?</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Lab 2 - Tolerancia a fallos: se cae el datanode</h2>
+        <p class="section-intro">
+          En producción los discos y servidores fallan todos los días. Vamos a simular la caída del único datanode con Docker
+          y observar qué pasa con los datos.
+        </p>
+        <div class="warning-box">
+          <strong>Este laboratorio es seguro:</strong> <code>docker stop</code> apaga el contenedor, pero sus datos quedan en el volumen de Docker.
+          Al final del lab lo vuelves a encender y todo regresa. <strong>No uses</strong> <code>docker compose down -v</code>: eso sí borra los datos.
+        </div>
+        <div class="step-list" style="margin-top: 16px;">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">6</div>
+              <div>
+                <h3 class="step__title">Leer con el clúster sano</h3>
+                <p class="muted">Punto de comparación antes de la falla.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comando</span>
+                <button class="copy-btn" data-copy-target="w13-step6">Copiar</button>
+              </div>
+              <pre id="w13-step6">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -head /pa4/bloques/ventas_16m.csv</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> el encabezado del CSV y las primeras filas de pedidos.
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">7</div>
+              <div>
+                <h3 class="step__title">Apagar el datanode e intentar leer</h3>
+                <p class="muted">Simulamos que el servidor de datos se cayó.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comandos</span>
+                <button class="copy-btn" data-copy-target="w13-step7">Copiar</button>
+              </div>
+              <pre id="w13-step7">docker stop datanode
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -head /pa4/bloques/ventas_16m.csv</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver un error</strong> parecido a:
+              <pre style="background: var(--code-bg); border-radius: 12px; margin-top: 8px;">-head: Null exception message
+java.nio.channels.UnresolvedAddressException</pre>
+              El namenode sabe <em>dónde</em> está el bloque, pero el único lugar que lo tiene ya no responde. Los datos existen, pero no están disponibles.
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">8</div>
+              <div>
+                <h3 class="step__title">¿El namenode ya se dio cuenta?</h3>
+                <p class="muted">Revisa el reporte del clúster con el datanode apagado.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comando</span>
+                <button class="copy-btn" data-copy-target="w13-step8">Copiar</button>
+              </div>
+              <pre id="w13-step8">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfsadmin -report</pre>
+            </div>
+            <div class="result-box">
+              <strong>Sorpresa:</strong> todavía dice <code>Live datanodes (1)</code>. Fíjate en la línea <code>Last contact</code>: es la hora del
+              último "latido" (heartbeat) que recibió, y ya no avanza. El namenode recién declara muerto a un datanode tras unos
+              <strong>10 minutos</strong> sin latidos. También lo puedes ver en <code>http://localhost:9870</code>, pestaña <em>Datanodes</em>,
+              columna <em>Last contact</em> (los segundos van subiendo).
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">9</div>
+              <div>
+                <h3 class="step__title">Recuperar el datanode</h3>
+                <p class="muted">Lo encendemos, esperamos que se registre y volvemos a leer.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comandos</span>
+                <button class="copy-btn" data-copy-target="w13-step9">Copiar</button>
+              </div>
+              <pre id="w13-step9">docker start datanode
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfsadmin -safemode wait</pre>
+            </div>
+            <p class="muted">Espera unos <strong>20 segundos</strong> y vuelve a leer:</p>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comando</span>
+                <button class="copy-btn" data-copy-target="w13-step9b">Copiar</button>
+              </div>
+              <pre id="w13-step9b">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -head /pa4/bloques/ventas_16m.csv</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> otra vez las filas del CSV. No se perdió nada porque el disco (volumen de Docker) seguía intacto.
+              Si todavía sale el error, espera otros 20 segundos y repite.
+            </div>
+          </article>
+        </div>
+        <div class="highlight" style="margin-top: 16px;">
+          <strong>Preguntas del Lab 2:</strong>
+          <ol class="plain-list">
+            <li>¿Por qué en este clúster la caída de un solo contenedor deja los datos inaccesibles? ¿Qué cambiaría con 3 datanodes y replicación 3?</li>
+            <li>¿Por qué crees que Hadoop espera varios minutos antes de declarar muerto un datanode en lugar de hacerlo al instante?</li>
+            <li>Si el disco del datanode se hubiera dañado de verdad (no solo apagado), ¿qué habría pasado con el archivo de replicación 1?</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>Lab 3 - Veracidad: auditar la calidad con MapReduce</h2>
+        <p class="section-intro">
+          Datos malos producen decisiones malas, y con millones de filas nadie puede revisarlas a mano. El script
+          <code>week13/scripts/mapper_calidad_ventas.py</code> revisa cada pedido con reglas de negocio y el reducer de la Semana 7
+          (<code>reducer_count.py</code>) cuenta cuántas veces se rompe cada regla.
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Clave que emite el mapper</th><th>Qué significa</th></tr></thead>
+            <tbody>
+              <tr><td><code>TOTAL_REGISTROS</code></td><td>Una por cada pedido leído (sin contar encabezados).</td></tr>
+              <tr><td><code>REGISTRO_VALIDO</code> / <code>REGISTRO_CON_ERRORES</code></td><td>Si la fila cumple todas las reglas o rompe al menos una.</td></tr>
+              <tr><td><code>ERROR_FILA_MALFORMADA</code></td><td>La fila no tiene 16 columnas separadas por coma.</td></tr>
+              <tr><td><code>ERROR_VALOR_NO_NUMERICO</code></td><td>Precio, cantidad, descuento o monto no son números.</td></tr>
+              <tr><td><code>ERROR_MONTO_INCONSISTENTE</code></td><td><code>monto_total</code> no es igual a <code>cantidad x precio x (1 - descuento/100)</code>.</td></tr>
+              <tr><td><code>ERROR_CANCELADO_CON_ENTREGA</code></td><td>Pedido Cancelado que tiene días de entrega.</td></tr>
+              <tr><td><code>ERROR_ENTREGA_SIN_DIAS</code></td><td>Pedido Entregado o Devuelto sin días de entrega.</td></tr>
+              <tr><td><code>ERROR_ESTADO_DESCONOCIDO</code></td><td>Estado distinto de Entregado, Cancelado o Devuelto.</td></tr>
+              <tr><td><code>ERROR_CANTIDAD_O_PRECIO_INVALIDO</code></td><td>Cantidad menor a 1 o precio menor o igual a 0.</td></tr>
+              <tr><td><code>ERROR_CALIFICACION_FUERA_DE_RANGO</code></td><td>Calificación distinta de 1 a 5.</td></tr>
+              <tr><td><code>INFO_SIN_CALIFICACION</code></td><td>El cliente no calificó. Es válido para el negocio: se informa, pero no cuenta como error.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="step-list" style="margin-top: 16px;">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">10</div>
+              <div>
+                <h3 class="step__title">Prueba rápida sin clúster</h3>
+                <p class="muted">Antes de lanzar un job, siempre se prueba el mapper con pocas filas.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comando</span>
+                <button class="copy-btn" data-copy-target="w13-step10">Copiar</button>
+              </div>
+              <pre id="w13-step10">docker exec namenode sh -c "cat /workshop/week13/ventas_sucias.csv | python3 /workshop/week13/scripts/mapper_calidad_ventas.py | sort | python3 /workshop/week7/scripts/reducer_count.py"</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver</strong> (son las 11 filas del archivo sucio):
+              <pre style="background: var(--code-bg); border-radius: 12px; margin-top: 8px;">ERROR_CALIFICACION_FUERA_DE_RANGO	1
+ERROR_CANCELADO_CON_ENTREGA	1
+ERROR_CANTIDAD_O_PRECIO_INVALIDO	1
+ERROR_ENTREGA_SIN_DIAS	1
+ERROR_ESTADO_DESCONOCIDO	1
+ERROR_FILA_MALFORMADA	2
+ERROR_MONTO_INCONSISTENTE	1
+ERROR_VALOR_NO_NUMERICO	1
+INFO_SIN_CALIFICACION	3
+REGISTRO_CON_ERRORES	9
+REGISTRO_VALIDO	2
+TOTAL_REGISTROS	11</pre>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">11</div>
+              <div>
+                <h3 class="step__title">Mezclar datos limpios y sucios en HDFS</h3>
+                <p class="muted">Como pasa en la vida real: un lote grande bueno y uno pequeño con problemas, en la misma carpeta.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Comandos</span>
+                <button class="copy-btn" data-copy-target="w13-step11">Copiar</button>
+              </div>
+              <pre id="w13-step11">docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -mkdir -p /pa4/calidad
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -put -f /workshop/ventas_ecommerce_peru.csv /workshop/week13/ventas_sucias.csv /pa4/calidad/
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs -ls -h /pa4/calidad</pre>
+            </div>
+            <div class="result-box">
+              <strong>Debes ver:</strong> dos archivos en <code>/pa4/calidad</code>: <code>ventas_ecommerce_peru.csv</code> (47.0 M) y <code>ventas_sucias.csv</code> (1.1 K).
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">12</div>
+              <div>
+                <h3 class="step__title">Lanzar el job de auditoría en YARN</h3>
+                <p class="muted">Este se ejecuta <strong>dentro</strong> del contenedor, como en la Semana 7.</p>
+              </div>
+            </div>
+            <span class="context-tag">Terminal de tu computadora</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Paso A: entrar al contenedor</span>
+                <button class="copy-btn" data-copy-target="w13-step12a">Copiar</button>
+              </div>
+              <pre id="w13-step12a">docker exec -it namenode bash</pre>
+            </div>
+            <p class="muted">El prompt cambia a algo como <code>root@xxxx:/#</code>. Recién ahí pega el paso B.</p>
+            <span class="context-tag">Dentro del contenedor namenode</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Paso B: lanzar el job</span>
+                <button class="copy-btn" data-copy-target="w13-step12b">Copiar</button>
+              </div>
+              <pre id="w13-step12b">hdfs dfs -rm -r -f /output_calidad
+hadoop jar /opt/hadoop-3.2.1/share/hadoop/tools/lib/hadoop-streaming-3.2.1.jar -files /workshop/week13/scripts/mapper_calidad_ventas.py,/workshop/week7/scripts/reducer_count.py -mapper "python3 mapper_calidad_ventas.py" -reducer "python3 reducer_count.py" -input /pa4/calidad -output /output_calidad
+hdfs dfs -cat /output_calidad/part-00000</pre>
+            </div>
+            <div class="result-box">
+              <strong>Resultado esperado</strong> (500 000 pedidos limpios + 11 del archivo sucio):
+              <div class="table-wrap">
+                <table class="result-table">
+                  <thead><tr><th>clave</th><th class="num">total</th></tr></thead>
+                  <tbody>
+                    <tr><td>ERROR_CALIFICACION_FUERA_DE_RANGO</td><td class="num">1</td></tr>
+                    <tr><td>ERROR_CANCELADO_CON_ENTREGA</td><td class="num">1</td></tr>
+                    <tr><td>ERROR_CANTIDAD_O_PRECIO_INVALIDO</td><td class="num">1</td></tr>
+                    <tr><td>ERROR_ENTREGA_SIN_DIAS</td><td class="num">1</td></tr>
+                    <tr><td>ERROR_ESTADO_DESCONOCIDO</td><td class="num">1</td></tr>
+                    <tr><td>ERROR_FILA_MALFORMADA</td><td class="num">2</td></tr>
+                    <tr><td>ERROR_MONTO_INCONSISTENTE</td><td class="num">1</td></tr>
+                    <tr><td>ERROR_VALOR_NO_NUMERICO</td><td class="num">1</td></tr>
+                    <tr><td>INFO_SIN_CALIFICACION</td><td class="num">316067</td></tr>
+                    <tr><td>REGISTRO_CON_ERRORES</td><td class="num">9</td></tr>
+                    <tr><td>REGISTRO_VALIDO</td><td class="num">500002</td></tr>
+                    <tr><td>TOTAL_REGISTROS</td><td class="num">500011</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              En la salida del job busca también <code>Launched map tasks=3</code> y <code>Map input records=500013</code>.
+              Mientras corre, ábrelo en <code>http://localhost:8088</code> y anota cuánto demoró (columna <em>Elapsed</em>, unos 30 segundos).
+              <strong>No salgas del contenedor</strong>: el Lab 4 sigue aquí.
+            </div>
+          </article>
+        </div>
+        <div class="highlight" style="margin-top: 16px;">
+          <strong>Preguntas del Lab 3:</strong>
+          <ol class="plain-list">
+            <li>Abre <code>week13/ventas_sucias.csv</code> en tu editor e identifica qué fila provoca cada error. ¿Cuál de los 9 errores sería el más peligroso para un reporte de ingresos?</li>
+            <li>El pedido <code>2000001</code> aparece <strong>dos veces</strong> y el job lo cuenta como válido. ¿Por qué el mapper no puede detectar duplicados mirando una fila a la vez? Propón cómo hacerlo con MapReduce (pista: ¿qué clave emitirías?).</li>
+            <li>¿Por qué se lanzaron 3 tareas map? Relaciónalo con el tamaño de bloque del Lab 1.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="card" id="lab4">
+        <h2>Lab 4 - IA: verificar código generado por inteligencia artificial</h2>
+        <p class="section-intro">
+          Hoy la IA generativa escribe consultas y scripts para analistas de datos. Es rápida, pero se equivoca con seguridad.
+          En este laboratorio el grupo le pide a una IA (ChatGPT, Claude, Gemini, Copilot, la que tengan) un mapper nuevo y lo
+          <strong>verifica</strong> contra un resultado conocido antes de confiar en él.
+        </p>
+        <div class="step-list">
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">13</div>
+              <div>
+                <h3 class="step__title">Pedir el mapper a la IA</h3>
+                <p class="muted">Copien este prompt tal cual. Guarden captura de la respuesta.</p>
+              </div>
+            </div>
+            <span class="context-tag">Navegador (asistente de IA)</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Prompt</span>
+                <button class="copy-btn" data-copy-target="w13-prompt">Copiar</button>
+              </div>
+              <pre id="w13-prompt">Escribe un mapper en Python para Hadoop Streaming. Lee por la entrada estandar un CSV separado por comas con encabezado. Las columnas son: id_pedido,fecha_pedido,hora_pedido,id_cliente,departamento,categoria,producto,precio_unitario,cantidad,descuento_pct,monto_total,metodo_pago,canal,estado,dias_entrega,calificacion. Debe imprimir "metodo_pago&lt;TAB&gt;1" por cada pedido, saltando la linea de encabezado. Se usara con un reducer que suma los valores por clave.</pre>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">14</div>
+              <div>
+                <h3 class="step__title">Guardar el código en el proyecto</h3>
+                <p class="muted">En tu computadora, con tu editor (VS Code, Bloc de notas, etc.).</p>
+              </div>
+            </div>
+            <span class="context-tag">Editor de tu computadora</span>
+            <p>
+              Crea el archivo <code>week13/scripts/mapper_pago_ia.py</code> dentro de tu carpeta <code>hadoop_isil</code> y pega el código de la IA.
+              Como la raíz del proyecto está montada en el contenedor, el archivo aparece al instante en <code>/workshop/week13/scripts/</code>.
+            </p>
+          </article>
+
+          <article class="step">
+            <div class="step__head">
+              <div class="step__number">15</div>
+              <div>
+                <h3 class="step__title">Probarlo y lanzarlo en el clúster</h3>
+                <p class="muted">Sigues dentro del contenedor (si saliste, vuelve con <code>docker exec -it namenode bash</code>).</p>
+              </div>
+            </div>
+            <span class="context-tag">Dentro del contenedor namenode</span>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Prueba rápida</span>
+                <button class="copy-btn" data-copy-target="w13-step15a">Copiar</button>
+              </div>
+              <pre id="w13-step15a">head -n 1000 /workshop/ventas_ecommerce_peru.csv | python3 /workshop/week13/scripts/mapper_pago_ia.py | sort | python3 /workshop/week7/scripts/reducer_count.py</pre>
+            </div>
+            <p class="muted">Si la prueba funciona (6 métodos de pago, sin la palabra <code>metodo_pago</code>), lanza el job completo:</p>
+            <div class="code-block">
+              <div class="code-block__bar">
+                <span class="code-label">Job en YARN</span>
+                <button class="copy-btn" data-copy-target="w13-step15b">Copiar</button>
+              </div>
+              <pre id="w13-step15b">hdfs dfs -rm -r -f /output_pago_ia
+hadoop jar /opt/hadoop-3.2.1/share/hadoop/tools/lib/hadoop-streaming-3.2.1.jar -files /workshop/week13/scripts/mapper_pago_ia.py,/workshop/week7/scripts/reducer_count.py -mapper "python3 mapper_pago_ia.py" -reducer "python3 reducer_count.py" -input /data/ventas_ecommerce_peru.csv -output /output_pago_ia
+hdfs dfs -cat /output_pago_ia/part-00000</pre>
+            </div>
+            <div class="result-box">
+              <strong>Resultado verificado</strong> (pedidos por método de pago, los 500 000 pedidos):
+              <div class="table-wrap">
+                <table class="result-table">
+                  <thead><tr><th>metodo_pago</th><th class="num">pedidos</th></tr></thead>
+                  <tbody>
+                    <tr><td>ContraEntrega</td><td class="num">34150</td></tr>
+                    <tr><td>Credito</td><td class="num">161798</td></tr>
+                    <tr><td>Debito</td><td class="num">97453</td></tr>
+                    <tr><td>PagoEfectivo</td><td class="num">42524</td></tr>
+                    <tr><td>Plin</td><td class="num">45922</td></tr>
+                    <tr><td>Yape</td><td class="num">118153</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              Si tu salida coincide, el código de la IA es correcto. Al terminar, sal del contenedor con <code>exit</code>.
+            </div>
+          </article>
+        </div>
+        <div class="warning-box" style="margin-top: 16px;">
+          <strong>¿No coincide o da error? Eso también es un buen resultado para el informe.</strong> Fallas típicas del código de IA en este clúster:
+          <ul class="plain-list">
+            <li>Usa <code>f"..."</code> (f-strings): el contenedor tiene <strong>Python 3.5</strong>, que no las soporta. Sale <code>SyntaxError</code>.</li>
+            <li>No salta el encabezado: aparece una fila <code>metodo_pago 1</code>.</li>
+            <li>Usa la columna equivocada (por ejemplo <code>canal</code>): salen <code>App</code>, <code>Web</code>... en lugar de métodos de pago.</li>
+            <li><strong>La trampa más fina:</strong> salta el encabezado con <code>next(sys.stdin)</code> ("la primera línea"). La prueba rápida sale bien,
+              pero en el clúster el archivo se reparte entre <strong>2 tareas map</strong> y cada una se salta la primera línea de <em>su</em> parte:
+              se pierde un pedido real y sale <code>ContraEntrega 34149</code> en lugar de <code>34150</code>. La forma correcta es saltar la línea
+              que empieza con <code>id_pedido</code>, como hace <code>mapper_calidad_ventas.py</code>.</li>
+          </ul>
+          Corrijan el código (a mano o pidiéndole a la IA que lo arregle, indicándole el error) hasta que coincida, y documenten cada intento.
+        </div>
+        <div class="highlight" style="margin-top: 16px;">
+          <strong>Preguntas del Lab 4:</strong>
+          <ol class="plain-list">
+            <li>¿El código de la IA funcionó a la primera? Si no, ¿qué error tuvo y cómo lo detectaron?</li>
+            <li>¿Qué información le faltó a la IA para acertar? Reescriban el prompt para que funcione al primer intento.</li>
+            <li>Sin la tabla de resultado verificado, ¿cómo podrían saber si un resultado generado por IA es correcto? Propongan dos formas.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="card" id="entrega">
+        <h2>Entrega del Grupo y Rúbrica (PA4)</h2>
+        <p class="section-intro">
+          Un solo informe por grupo (PDF) con capturas de las terminales, más una exposición corta en clase.
+        </p>
+        <ul class="plain-list">
+          <li><strong>Portada:</strong> integrantes y rol de cada uno.</li>
+          <li><strong>Labs 1 a 4:</strong> captura de cada paso con su resultado y respuestas a las preguntas de cada laboratorio.</li>
+          <li><strong>Lab 4:</strong> captura del prompt, del código que dio la IA, de cada intento y del resultado final.</li>
+          <li><strong>Reflexión final (1 página):</strong> los 3 desafíos de Big Data que vivieron en el taller, 2 tendencias de la sección
+            <a href="#tema">Desafíos y tendencias</a> que resolverían esos problemas y una estrategia concreta para una empresa peruana.</li>
+          <li><strong>Exposición:</strong> 5 minutos por grupo. El docente elige al expositor al azar.</li>
+        </ul>
+        <div class="table-wrap" style="margin-top: 16px;">
+          <table class="data-table">
+            <thead><tr><th>Criterio</th><th>Puntos</th><th>Logrado cuando...</th></tr></thead>
+            <tbody>
+              <tr><td>Lab 1 - Volumen</td><td>4</td><td>Muestran 1 frente a 3 bloques, la replicación 3 frente a 1 y responden las 3 preguntas con cálculos.</td></tr>
+              <tr><td>Lab 2 - Fallos</td><td>4</td><td>Evidencian el error con el datanode caído, el <code>Last contact</code> detenido y la recuperación; explican el porqué.</td></tr>
+              <tr><td>Lab 3 - Veracidad</td><td>4</td><td>El job da los totales esperados, identifican la fila de cada error y proponen cómo detectar duplicados.</td></tr>
+              <tr><td>Lab 4 - IA</td><td>4</td><td>Resultado igual al verificado, intentos documentados y prompt mejorado.</td></tr>
+              <tr><td>Reflexión y exposición</td><td>4</td><td>Conectan lo vivido con desafíos y tendencias reales; cualquier integrante explica cualquier lab.</td></tr>
+              <tr><td><strong>Total</strong></td><td><strong>20</strong></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="highlight" style="margin-top: 16px;">
+          <strong>Al terminar la clase</strong>, apaga el clúster desde la terminal de tu computadora (los datos de HDFS se conservan):
+          <pre style="background: var(--code-bg); border-radius: 12px; margin-top: 8px;">docker compose -f docker-compose.week7.yml down</pre>
+        </div>
+      </section>
+
+      <section class="card" id="errores">
+        <h2>Errores Comunes</h2>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Name node is in safe mode / Connection refused</h3>
+            <p>HDFS acaba de arrancar. Ejecuta <code>hdfs dfsadmin -safemode wait</code> (paso 1) hasta ver <code>Safe mode is OFF</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>put: ... No such file or directory</h3>
+            <p>Falta un archivo en tu carpeta. Ejecuta <code>git pull</code> y revisa que exista <code>week13/ventas_sucias.csv</code> y el CSV de ventas en la raíz.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Después del Lab 2 nada funciona</h3>
+            <p>El datanode sigue apagado. Ejecuta <code>docker start datanode</code>, espera 20 segundos y revisa con <code>docker ps</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Output directory ... already exists</h3>
+            <p>Hadoop no sobrescribe salidas. Ejecuta primero el <code>hdfs dfs -rm -r -f</code> que está al inicio de cada bloque del job.</p>
+          </article>
+          <article class="mini-card">
+            <h3>python3: can't open file ... mapper_pago_ia.py</h3>
+            <p>El archivo no está en <code>week13/scripts/</code> o tiene otro nombre (cuidado con <code>.py.txt</code> en Windows).</p>
+          </article>
+          <article class="mini-card">
+            <h3>SyntaxError en el mapper de la IA</h3>
+            <p>Probablemente usa f-strings. El contenedor tiene Python 3.5: cambia <code>f"{x}\t1"</code> por <code>"{}\t1".format(x)</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Job failed / PipeMapRed ... subprocess failed</h3>
+            <p>El mapper falló. Repite siempre la prueba rápida (pasos 10 y 15) antes del job: ahí se ve el error real de Python.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Conflict: container name already in use</h3>
+            <p>Tienes el stack de <code>docker-hadoop</code> (Semana 5-6) levantado. Apágalo desde esa carpeta con <code>docker compose down</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Ubuntu: permission denied ... docker.sock</h3>
+            <p>Antepón <code>sudo</code> a los comandos <code>docker</code>, o ejecuta <code>sudo usermod -aG docker $USER</code> y vuelve a iniciar sesión.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Idea Principal de Semana 13</h2>
+        <div class="highlight">
+          <strong>Resumen:</strong> los desafíos del Big Data no son teoría. Más datos exigen bloques y réplicas, los nodos fallan,
+          los datos llegan sucios y la IA acelera el trabajo pero hay que verificarla. Las tendencias del sector existen para resolver justamente esos problemas.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Semana 13 - PA4: Desafíos y tendencias en Big Data con Hadoop y Docker.
+  </footer>
+
+
+  <script>
+    const copyButtons = document.querySelectorAll(".copy-btn");
+
+    copyButtons.forEach((button) => {
+      button.addEventListener("click", async () => {
+        const targetId = button.getAttribute("data-copy-target");
+        const codeElement = document.getElementById(targetId);
+
+        if (!codeElement) {
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(codeElement.innerText.trim());
+          const previousLabel = button.textContent;
+          button.textContent = "Copiado";
+          setTimeout(() => {
+            button.textContent = previousLabel;
+          }, 1400);
+        } catch (error) {
+          button.textContent = "No se pudo copiar";
+          setTimeout(() => {
+            button.textContent = "Copiar";
+          }, 1800);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
