@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<!-- ABOUTME: Semana final: resumen en forma de tips de todas las guías del curso (Semanas 5-6 a 13), no es un trabajo calificado. -->
+<!-- ABOUTME: Reúne reglas, números de control, errores frecuentes y una chuleta de comandos de Docker, HDFS, MapReduce, Spark SQL y Hive. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana Final - Tips para dominar Big Data con Hadoop</title>
+  <style>
+    :root {
+      --bg: #f4fbff;
+      --primary: #00a6d6;
+      --primary-dark: #0077a3;
+      --primary-soft: #dff6ff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --card: #ffffff;
+      --border: #bfe9f5;
+      --code-bg: #0f172a;
+      --code-text: #e0f2fe;
+      --success: #0f766e;
+      --warning: #b45309;
+      --shadow: 0 18px 45px rgba(0, 119, 163, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(0, 166, 214, 0.15), transparent 28%),
+        radial-gradient(circle at top right, rgba(0, 119, 163, 0.12), transparent 24%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 28%, var(--bg) 100%);
+      font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+      line-height: 1.65;
+    }
+
+    .container {
+      width: min(1000px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 48px 0 32px;
+    }
+
+    .hero__panel,
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(191, 233, 245, 0.95);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero__panel {
+      padding: 34px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin-top: 0;
+      color: #0f3351;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+
+    .subtitle,
+    .section-intro,
+    .muted {
+      color: var(--muted);
+    }
+
+    .hero__badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .logo-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .logo-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fdff 100%);
+    }
+
+    .logo-card img {
+      max-width: 100%;
+      max-height: 72px;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .badge,
+    .context-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quick-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 251, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(191, 233, 245, 0.85);
+    }
+
+    .quick-nav__inner {
+      width: min(1000px, calc(100% - 32px));
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 0;
+    }
+
+    .quick-nav a {
+      text-decoration: none;
+      color: var(--primary-dark);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    main {
+      padding: 28px 0 52px;
+    }
+
+    .stack,
+    .step-list,
+    .mini-grid {
+      display: grid;
+      gap: 22px;
+    }
+
+    .card {
+      padding: 28px;
+    }
+
+    .mini-grid {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .mini-card,
+    .step {
+      padding: 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fdff 100%);
+    }
+
+    .highlight {
+      border-left: 5px solid var(--primary);
+      background: var(--primary-soft);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      color: #0d425c;
+    }
+
+    .warning-box {
+      border-left: 5px solid #f59e0b;
+      background: #fff7ed;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      color: #7c2d12;
+    }
+
+    .step__head {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .step__number {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .step__title {
+      margin: 0;
+      font-size: 1.28rem;
+    }
+
+    .code-block {
+      position: relative;
+      margin: 14px 0 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: var(--code-bg);
+    }
+
+    .code-block__bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.82);
+      border-bottom: 1px solid rgba(224, 242, 254, 0.12);
+    }
+
+    .code-label {
+      color: #bae6fd;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid rgba(224, 242, 254, 0.28);
+      background: rgba(14, 165, 233, 0.18);
+      color: #e0f2fe;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    code,
+    pre {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    .result-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid #bae6fd;
+      background: linear-gradient(180deg, #effbff 0%, #f8feff 100%);
+    }
+
+    .result-box strong {
+      color: var(--success);
+    }
+
+    .plain-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+    }
+
+    .plain-list li {
+      margin-bottom: 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .data-table,
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th {
+      background: var(--primary-soft);
+      color: #0d425c;
+      white-space: nowrap;
+    }
+
+    .data-table td:first-child,
+    .data-table td:nth-child(2) {
+      white-space: nowrap;
+    }
+
+    .result-table th,
+    .result-table td {
+      padding: 6px 12px;
+      text-align: left;
+      border-bottom: 1px solid #cdeaf5;
+    }
+
+    .result-table th {
+      color: #0d425c;
+    }
+
+    .result-table .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    footer {
+      padding: 0 0 36px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 760px) {
+      .hero__panel,
+      .card {
+        padding: 22px;
+      }
+
+      .quick-nav__inner {
+        justify-content: center;
+      }
+
+      .code-block__bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .copy-btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero__panel">
+        <p class="eyebrow">Curso de Big Data - ISIL</p>
+        <h1>Semana Final - Tips para dominar todo lo que hicimos</h1>
+        <p class="subtitle">
+          Esto <strong>no es un trabajo</strong>: no hay nada que entregar. Es el resumen de todas las guías del curso
+          (Semanas 5 a 13) convertido en <strong>tips, reglas y números de control</strong> para que entiendas
+          <em>por qué</em> funcionó cada cosa, hagas tus prácticas excepcionalmente bien y tengas una referencia
+          para el resto de tu carrera.
+        </p>
+        <div class="hero__badges">
+          <span class="badge">Semanas 5 a 13</span>
+          <span class="badge">Docker + HDFS + MapReduce</span>
+          <span class="badge">Spark SQL + Hive</span>
+          <span class="badge">Guía para siempre</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="quick-nav" aria-label="Navegación rápida">
+    <div class="quick-nav__inner">
+      <a href="#viaje">El viaje</a>
+      <a href="#donde">¿Dónde estoy?</a>
+      <a href="#arranque">Arranque</a>
+      <a href="#hdfs">HDFS</a>
+      <a href="#mapreduce">MapReduce</a>
+      <a href="#spark">Spark SQL</a>
+      <a href="#hive">Hive</a>
+      <a href="#calidad">Calidad e IA</a>
+      <a href="#numeros">Números de control</a>
+      <a href="#errores">Errores top</a>
+      <a href="#habitos">Hábitos pro</a>
+      <a href="#chuleta">Chuleta</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container stack">
+
+      <section class="card" id="viaje">
+        <h2>El Viaje Completo en una Tabla</h2>
+        <p class="section-intro">
+          Cada semana agregó una pieza sobre la anterior. Si entiendes esta tabla, entiendes el curso.
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Semana</th><th>Tema</th><th>La idea que no debes olvidar</th><th>Guía</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>5 - 6</td><td>Hadoop con Docker</td><td>Un archivo viaja PC → contenedor → HDFS. HDFS lo parte en bloques de 128 MB.</td><td><a href="index.html">index.html</a></td></tr>
+              <tr><td>7</td><td>MapReduce + Hadoop Streaming</td><td>Mapper emite <code>clave\t1</code>, Hadoop agrupa (shuffle), reducer suma. Con Python.</td><td><a href="week7.html">week7.html</a></td></tr>
+              <tr><td>9</td><td>Spark SQL sobre HDFS</td><td>Spark lee el mismo CSV de HDFS y lo consulta con SQL. Mismo resultado que MapReduce, más fácil.</td><td><a href="week9.html">week9.html</a></td></tr>
+              <tr><td>10</td><td>Trabajo grupal: e-commerce Perú</td><td>500 000 pedidos, esquema explícito, reglas de negocio y NULLs. Pensar como analista.</td><td><a href="week10.html">week10.html</a></td></tr>
+              <tr><td>11</td><td>Ecosistema: Apache Hive</td><td>Mismo archivo, mismo SQL, mismos números: cambia el motor, no los datos.</td><td><a href="week11.html">week11.html</a></td></tr>
+              <tr><td>12</td><td>WordCount + YARN</td><td>El "hola mundo" del Big Data: ingestión → procesamiento → salida → monitoreo.</td><td><a href="week12.html">week12.html</a></td></tr>
+              <tr><td>13</td><td>Desafíos y tendencias (PA4)</td><td>Bloques, nodos que caen, datos sucios e IA que hay que verificar.</td><td><a href="week13.html">week13.html</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="highlight" style="margin-top: 18px;">
+          <strong>La frase que resume todo:</strong> HDFS <em>guarda</em>, YARN <em>reparte recursos</em>,
+          y MapReduce, Spark o Hive <em>procesan</em>. Las herramientas cambian; los datos se quedan en HDFS.
+        </div>
+      </section>
+
+      <section class="card" id="donde">
+        <h2>Tip #1: Antes de pegar nada, mira el prompt</h2>
+        <p class="section-intro">
+          La mayoría de errores del curso vinieron de escribir un comando en el lugar equivocado.
+          El inicio de la línea siempre te dice dónde estás.
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Si ves...</th><th>Estás en...</th><th>Ahí funciona</th><th>Ahí NO funciona</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>alumno@pc:~$</code>, <code>%</code>, <code>C:\...&gt;</code>, <code>PS C:\...&gt;</code></td><td>Terminal de tu PC</td><td><code>git</code>, <code>cd</code>, <code>docker</code></td><td><code>hdfs</code>, código Python, SQL</td></tr>
+              <tr><td><code>root@a1b2c3:/#</code></td><td>Contenedor <code>namenode</code></td><td><code>hdfs dfs</code>, <code>hadoop jar</code>, <code>python3</code></td><td><code>docker</code></td></tr>
+              <tr><td><code>&gt;&gt;&gt;</code> o <code>...</code></td><td>PySpark</td><td>Código Python y <code>spark.sql(...)</code></td><td>Comandos de terminal</td></tr>
+              <tr><td><code>0: jdbc:hive2://localhost:10000/&gt;</code></td><td>Beeline (Hive), conectado</td><td>HiveQL terminado en <code>;</code></td><td>Python</td></tr>
+              <tr><td><code>. . . . . . . . &gt;</code></td><td>Beeline esperando</td><td>Escribe <code>;</code> y Enter</td><td>-</td></tr>
+              <tr><td><code>beeline&gt;</code> solo</td><td>Beeline sin conexión</td><td><code>!quit</code> y reconectar</td><td>Consultas</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-grid" style="margin-top: 18px;">
+          <article class="mini-card">
+            <h3>Entrar y salir</h3>
+            <p>Entras al contenedor con <code>docker exec -it namenode bash</code> y sales con <code>exit</code>.
+            De PySpark sales con <code>exit()</code>; de Beeline con <code>!quit</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Salir de PySpark borra todo</h3>
+            <p><code>spark</code>, <code>df</code> y las vistas se pierden. En Hive, en cambio, las tablas
+            quedan en el metastore. Guarda tus consultas en un <code>.txt</code> mientras trabajas.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Dos formas de usar HDFS</h3>
+            <p>Desde tu PC: <code>docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfs ...</code>.
+            Desde dentro: solo <code>hdfs dfs ...</code>. Es el mismo comando, distinto lugar.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="arranque">
+        <h2>Tip #2: El ritual de arranque que nunca falla</h2>
+        <p class="section-intro">
+          Desde la Semana 7 todo empieza igual. Hazlo siempre completo, aunque "ayer funcionaba".
+        </p>
+        <div class="code-block">
+          <div class="code-block__bar">
+            <span class="code-label">Terminal de tu computadora - raíz hadoop_isil</span>
+            <button class="copy-btn" type="button" data-copy-target="cmd-arranque">Copiar</button>
+          </div>
+          <pre><code id="cmd-arranque">git pull
+docker compose -f docker-compose.week7.yml up --build -d
+docker compose -f docker-compose.week7.yml ps
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfsadmin -safemode wait</code></pre>
+        </div>
+        <div class="result-box">
+          <strong>Listo para trabajar cuando:</strong> ves los 5 contenedores (<code>namenode</code>, <code>datanode</code>,
+          <code>resourcemanager</code>, <code>nodemanager</code>, <code>historyserver</code>) y la línea <code>Safe mode is OFF</code>.
+        </div>
+        <div class="mini-grid" style="margin-top: 18px;">
+          <article class="mini-card">
+            <h3>Un solo Hadoop a la vez</h3>
+            <p><code>docker-hadoop/</code> (Semana 5-6) y <code>docker-compose.week7.yml</code> usan los mismos nombres.
+            Si sale <em>container name already in use</em>, apaga el viejo: <code>cd docker-hadoop</code>, <code>docker compose down</code>, <code>cd ..</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Safe mode no es un error</h3>
+            <p>Al arrancar, HDFS pasa unos segundos en solo lectura revisando bloques. <code>-safemode wait</code> espera por ti.
+            <em>Connection refused</em> = todavía arrancando: espera 20 s y repite.</p>
+          </article>
+          <article class="mini-card">
+            <h3><code>down</code> vs <code>down -v</code></h3>
+            <p><code>docker compose -f docker-compose.week7.yml down</code> apaga y <strong>conserva</strong> HDFS.
+            Con <code>-v</code> borras los volúmenes: pierdes todos los datos. Úsalo solo si quieres empezar de cero.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Docker con memoria</h3>
+            <p>Para 500 000 filas, Spark y Hive: al menos <strong>6 GB de RAM</strong> en Docker Desktop
+            (Settings → Resources). En Mac con chip Apple, el aviso <code>linux/amd64</code> es normal.</p>
+          </article>
+        </div>
+        <div class="warning-box" style="margin-top: 18px;">
+          <strong>Windows:</strong> los comandos con comillas simples <code>'...'</code> fallan en CMD. Las guías de Semana 9 en adelante
+          usan comillas dobles y una sola línea para que funcionen en CMD, PowerShell, macOS y Ubuntu.
+          Copia siempre con el botón <em>Copiar</em>: si ves <code>&gt;&gt;</code> en PowerShell, el comando se partió. <code>Ctrl+C</code> y pega de nuevo.
+        </div>
+      </section>
+
+      <section class="card" id="hdfs">
+        <h2>Tip #3: HDFS - piensa en carpetas, bloques y réplicas</h2>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Dos caminos para llegar a HDFS</h3>
+            <p>Semana 5-6: <code>docker cp</code> (PC → <code>/tmp</code> del contenedor) y luego <code>hdfs dfs -put</code>.
+            Desde la Semana 7: la raíz del repo está montada en <code>/workshop</code>, así que subes directo con
+            <code>-put -f /workshop/archivo.csv /data/</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Comandos que se pueden repetir</h3>
+            <p><code>-mkdir -p</code> no falla si la carpeta existe; <code>-put -f</code> sobrescribe.
+            Así puedes volver a ejecutar un bloque sin romper nada. Esa es una costumbre profesional (idempotencia).</p>
+          </article>
+          <article class="mini-card">
+            <h3>Verifica siempre</h3>
+            <p>Después de subir: <code>hdfs dfs -ls -h /data</code> (¿está y pesa lo que debe?) y
+            <code>hdfs dfs -head ...</code> (¿son filas reales?). Para contar líneas: <code>-cat ... | wc -l</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Bloques de 128 MB</h3>
+            <p>200 MB = 2 bloques (128 + 72). 47 MB = 1 bloque. Con <code>-D dfs.blocksize=16m</code> el mismo archivo son 3 bloques.
+            <code>hdfs fsck archivo -files -blocks -locations</code> es el chequeo médico.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Réplicas = espacio x 3</h3>
+            <p>HDFS quiere 3 copias de cada bloque. <code>hdfs dfs -du -h</code> muestra 47 M reales y 141 M reservados.
+            En nuestro clúster de un datanode verás <em>under-replicated</em>: es esperado.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Si cae el único datanode</h3>
+            <p>Los datos existen pero no están disponibles. El namenode tarda unos 10 minutos en declararlo muerto.
+            Con 3 datanodes y replicación 3, ni lo notarías. Por eso existen las réplicas.</p>
+          </article>
+        </div>
+        <div class="highlight" style="margin-top: 18px;">
+          <strong>Mira con tus ojos:</strong> NameNode en <code>http://localhost:9870</code> → Utilities → Browse the file system.
+          Pestaña <em>Datanodes</em> para ver el "latido" (Last contact).
+        </div>
+      </section>
+
+      <section class="card" id="mapreduce">
+        <h2>Tip #4: MapReduce - prueba chico, lanza grande</h2>
+        <p class="section-intro">
+          La técnica más valiosa del curso: simular MapReduce con una tubería de Linux antes de usar el clúster.
+          <code>sort</code> hace el papel del shuffle.
+        </p>
+        <div class="code-block">
+          <div class="code-block__bar">
+            <span class="code-label">Prueba rápida sin clúster (terminal de tu computadora)</span>
+            <button class="copy-btn" type="button" data-copy-target="cmd-prueba">Copiar</button>
+          </div>
+          <pre><code id="cmd-prueba">docker exec namenode sh -c "head -n 20 /workshop/ai_student_impact_dataset.csv | python3 /workshop/week7/scripts/mapper_major_category.py | sort | python3 /workshop/week7/scripts/reducer_count.py"</code></pre>
+        </div>
+        <div class="mini-grid" style="margin-top: 18px;">
+          <article class="mini-card">
+            <h3>Borra la salida antes</h3>
+            <p>Hadoop <strong>nunca</strong> sobrescribe una carpeta de salida: <em>Output directory already exists</em>.
+            Antes de cada job: <code>hdfs dfs -rm -r -f /carpeta_salida</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Lanza el job desde dentro</h3>
+            <p>El job lleva comillas dobles (<code>"python3 mapper.py"</code>). Desde PowerShell se pierden y sale
+            <em>Required argument: -input</em>. Entra con <code>docker exec -it namenode bash</code> y lánzalo ahí, en una sola línea.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Python 3.5 en el clúster</h3>
+            <p>Sin f-strings. <code>f"{x}\t1"</code> da <em>SyntaxError</em>; escribe <code>"{}\t1".format(x)</code>.
+            Siempre pregunta: ¿qué versión corre <em>donde se ejecuta</em> mi código?</p>
+          </article>
+          <article class="mini-card">
+            <h3>El encabezado, por contenido</h3>
+            <p>No saltes "la primera línea" con <code>next(sys.stdin)</code>: Hadoop parte el archivo entre varias tareas map
+            y cada una perdería un registro real. Salta la línea que <strong>empieza</strong> con <code>Student_ID</code> o <code>id_pedido</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Dónde queda el resultado</h3>
+            <p>Streaming (Python): <code>part-00000</code>. Jar de Java (WordCount): <code>part-r-00000</code>.
+            El archivo vacío <code>_SUCCESS</code> significa que el job terminó bien.</p>
+          </article>
+          <article class="mini-card">
+            <h3>La entrada es una carpeta</h3>
+            <p>Un job lee <strong>todos</strong> los archivos de la carpeta de entrada. Si mezclas archivos, los números se mezclan
+            (java 203 en vez de 200). Una carpeta por conjunto de datos.</p>
+          </article>
+        </div>
+        <div class="highlight" style="margin-top: 18px;">
+          <strong>Monitoreo:</strong> YARN en <code>http://localhost:8088</code>. Busca <em>FINISHED</em> + <em>SUCCEEDED</em> y la columna Elapsed.
+          Un archivo de 14 KB tarda lo mismo que uno de 1 KB (unos 20 s): casi todo es arrancar el job.
+          MapReduce brilla cuando los datos son <strong>realmente</strong> grandes.
+        </div>
+      </section>
+
+      <section class="card" id="spark">
+        <h2>Tip #5: Spark SQL - misma red, misma consola, mismas reglas</h2>
+        <div class="code-block">
+          <div class="code-block__bar">
+            <span class="code-label">Entrar a PySpark en la red de Hadoop (terminal de tu computadora)</span>
+            <button class="copy-btn" type="button" data-copy-target="cmd-spark">Copiar</button>
+          </div>
+          <pre><code id="cmd-spark">docker run -it --rm --name spark-sql --network hadoop_isil_default apache/spark-py:v3.4.0 /opt/spark/bin/pyspark</code></pre>
+        </div>
+        <div class="mini-grid" style="margin-top: 18px;">
+          <article class="mini-card">
+            <h3>La red es la clave</h3>
+            <p>Spark solo encuentra <code>namenode:9000</code> si está en <code>hadoop_isil_default</code>.
+            Si falla, revisa <code>docker network ls</code> y usa el nombre real.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Ruta completa siempre</h3>
+            <p>Lee con <code>hdfs://namenode:9000/data/archivo.csv</code>. El aviso <em>Using an existing Spark session</em> es normal.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Elige cómo leer el CSV</h3>
+            <p>CSV con comillas y saltos de línea (Semana 9): <code>header</code> + <code>multiline</code> + <code>escape</code>.
+            CSV limpio, una fila por línea (Semana 10): <code>.schema(esquema)</code>. Con esquema, fechas son fechas y montos son decimales: sin <code>CAST</code> y en paralelo.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Los NULL no se cuentan</h3>
+            <p><code>COUNT(*)</code> cuenta filas; <code>COUNT(col)</code>, <code>AVG</code> y <code>SUM</code> ignoran NULL.
+            Un promedio de calificación solo incluye a quienes calificaron.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Las reglas de negocio mandan</h3>
+            <p>Ingresos = <code>SUM(monto_total)</code> con <code>WHERE estado = 'Entregado'</code>.
+            Si olvidas el filtro, tu SQL "funciona" pero el número está mal. Lee el diccionario de datos antes de consultar.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Guarda resultados en HDFS</h3>
+            <p><code>.coalesce(1).write.mode("overwrite").option("header","true").csv("hdfs://...")</code>:
+            un solo archivo y se puede repetir sin error.</p>
+          </article>
+        </div>
+        <div class="highlight" style="margin-top: 18px;">
+          <strong>SQL de analista que ya sabes:</strong> <code>GROUP BY</code> + <code>HAVING</code>, <code>CASE WHEN</code> dentro de <code>AVG</code> para porcentajes,
+          <code>YEAR()</code> y <code>date_format()</code> para fechas, CTE con <code>WITH</code>, y funciones de ventana
+          (<code>SUM(...) OVER (PARTITION BY ...)</code>, <code>LAG</code>). Con eso respondes casi cualquier pregunta de negocio.
+        </div>
+      </section>
+
+      <section class="card" id="hive">
+        <h2>Tip #6: Hive - el SQL que vive en el metastore</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th></th><th>Spark SQL (Semana 10)</th><th>Hive (Semana 11)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Consola</td><td>PySpark <code>&gt;&gt;&gt;</code></td><td>Beeline <code>0: jdbc:hive2://...&gt;</code></td></tr>
+              <tr><td>Cómo escribes</td><td><code>spark.sql("""...""")</code></td><td>SQL directo terminado en <code>;</code></td></tr>
+              <tr><td>La tabla</td><td>Vista temporal: se pierde al salir</td><td>Tabla en el metastore: sigue ahí</td></tr>
+              <tr><td>Los datos</td><td>HDFS</td><td>HDFS (el mismo archivo)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-grid" style="margin-top: 18px;">
+          <article class="mini-card">
+            <h3>Una tabla apunta a una carpeta</h3>
+            <p>Por eso el CSV fue a <code>/hive/ventas</code> y no a <code>/data</code>: todo lo que hay en la carpeta forma la tabla.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Externa vs interna</h3>
+            <p><code>EXTERNAL</code>: Hive solo apunta a datos que ya existían. Interna (<code>CREATE TABLE ... AS SELECT</code>): Hive crea y administra los datos en <code>/user/hive/warehouse</code>.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Schema-on-read</h3>
+            <p>Crear la tabla tardó menos de un segundo con 500 000 filas porque Hive no leyó nada: el esquema se aplica al consultar.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Rutina en Beeline</h3>
+            <p>Al entrar, primero <code>USE tienda;</code>. No olvides el <code>;</code>. Usa <code>EXPLAIN</code> para ver que tu
+            <code>GROUP BY</code> se convierte en etapas Map y Reduce.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="calidad">
+        <h2>Tip #7: Calidad de datos e IA - confía, pero verifica</h2>
+        <div class="mini-grid">
+          <article class="mini-card">
+            <h3>Datos sucios = decisiones malas</h3>
+            <p>Con millones de filas nadie revisa a mano. Un mapper con reglas de negocio (columnas, números, montos coherentes, estados válidos)
+            audita todo en segundos.</p>
+          </article>
+          <article class="mini-card">
+            <h3>Lo que una fila no ve</h3>
+            <p>Un mapper mira una fila a la vez: no detecta duplicados. Para eso hay que agrupar por <code>id_pedido</code>
+            (en el reducer o con <code>GROUP BY ... HAVING COUNT(*) &gt; 1</code>).</p>
+          </article>
+          <article class="mini-card">
+            <h3>La IA se equivoca con seguridad</h3>
+            <p>Fallas reales del Lab 4: f-strings en Python 3.5, no saltar el encabezado, columna equivocada y el
+            <code>next(sys.stdin)</code> que pierde un registro solo en el clúster.</p>
+          </article>
+          <article class="mini-card">
+            <h3>La regla de oro</h3>
+            <p>Nunca aceptes código (tuyo o de una IA) sin compararlo contra un <strong>resultado conocido</strong>.
+            Si no tienes uno, constrúyelo con una muestra pequeña que puedas contar a mano.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="numeros">
+        <h2>Tip #8: Tus números de control</h2>
+        <p class="section-intro">
+          Un resultado conocido es tu brújula: si tu número coincide, tu entorno y tu lógica están bien.
+          Si no coincide, <strong>no avances</strong>: revisa antes de seguir.
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Qué</th><th>Herramienta</th><th>Resultado correcto</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Estudiantes por Major_Category</td><td>MapReduce (S7) y Spark (S9)</td><td>STEM 15059, Business 12538, Humanities 9994, Medical 6476, Arts 5933</td></tr>
+              <tr><td>Total de estudiantes</td><td>Spark SQL (S9)</td><td>50000</td></tr>
+              <tr><td>GPA promedio antes / después</td><td>Spark SQL (S9)</td><td>3.146 / 3.349</td></tr>
+              <tr><td>Líneas de ventas_ecommerce_peru.csv</td><td>HDFS (S10)</td><td>500001 (500 000 + encabezado)</td></tr>
+              <tr><td>Clientes únicos / rango de fechas</td><td>Spark (S10) y Hive (S11)</td><td>174385 / 2023-01-01 a 2025-12-31</td></tr>
+              <tr><td>Pedidos por estado</td><td>Spark (S10) y Hive (S11)</td><td>Entregado 450260, Cancelado 26747, Devuelto 22993</td></tr>
+              <tr><td>Categoría con más ingresos</td><td>Spark (S10) y Hive (S11)</td><td>Tecnologia 156960222.13</td></tr>
+              <tr><td>WordCount comentarios.txt</td><td>MapReduce (S12)</td><td>9 palabras; java 3, datos 3</td></tr>
+              <tr><td>WordCount comentarios_1000.txt</td><td>MapReduce (S12)</td><td>24 palabras; datos 250, java 200, docker 200</td></tr>
+              <tr><td>Auditoría de calidad</td><td>MapReduce (S13)</td><td>TOTAL_REGISTROS 500011, REGISTRO_CON_ERRORES 9</td></tr>
+              <tr><td>Pedidos ContraEntrega</td><td>Mapper de IA (S13)</td><td>34150 (si sale 34149, perdiste un registro)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="highlight" style="margin-top: 18px;">
+          <strong>Fíjate:</strong> MapReduce y Spark dieron los mismos conteos; Spark y Hive dieron los mismos ingresos.
+          Cuando dos herramientas distintas coinciden, puedes confiar en el número.
+        </div>
+      </section>
+
+      <section class="card" id="errores">
+        <h2>Tip #9: Los errores que más vimos (y su arreglo)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Mensaje</th><th>Qué significa</th><th>Qué hacer</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Name node is in safe mode</code></td><td>HDFS sigue arrancando.</td><td><code>hdfs dfsadmin -safemode wait</code> y repite.</td></tr>
+              <tr><td><code>Connection refused</code> a namenode:9000</td><td>El namenode aún no responde.</td><td>Espera 20 s y repite.</td></tr>
+              <tr><td><code>container name ... already in use</code></td><td>El Hadoop de Semana 5-6 sigue creado.</td><td><code>docker compose down</code> dentro de <code>docker-hadoop</code>.</td></tr>
+              <tr><td><code>Cannot connect to the Docker daemon</code></td><td>Docker está apagado.</td><td>Abre Docker Desktop (Ubuntu: <code>sudo systemctl start docker</code>).</td></tr>
+              <tr><td><code>permission denied ... docker.sock</code></td><td>Ubuntu sin permiso para Docker.</td><td><code>sudo usermod -aG docker $USER</code> y vuelve a iniciar sesión.</td></tr>
+              <tr><td><code>hadoop.env not found</code></td><td>Falta <code>docker-hadoop/</code>.</td><td>Clónalo dentro de <code>hadoop_isil</code>.</td></tr>
+              <tr><td><code>hdfs: command not found</code></td><td>Estás en tu PC, no en el contenedor.</td><td><code>docker exec -it namenode bash</code>.</td></tr>
+              <tr><td><code>Output directory ... already exists</code></td><td>Quedó una salida anterior.</td><td><code>hdfs dfs -rm -r -f</code> la carpeta y repite.</td></tr>
+              <tr><td><code>Input path does not exist</code></td><td>No subiste el archivo o la ruta está mal.</td><td>Revisa con <code>hdfs dfs -ls</code>.</td></tr>
+              <tr><td><code>Required argument: -input</code></td><td>El job se partió o perdió comillas.</td><td>Lánzalo dentro del contenedor, en una sola línea.</td></tr>
+              <tr><td><code>PipeMapRed ... subprocess failed</code></td><td>Tu mapper/reducer de Python falló.</td><td>Haz la prueba rápida: ahí ves el error real.</td></tr>
+              <tr><td><code>SyntaxError</code> en el mapper</td><td>f-strings en Python 3.5.</td><td>Usa <code>.format()</code>.</td></tr>
+              <tr><td><code>command not found: from</code></td><td>Pegaste Python en la terminal.</td><td>Vuelve a PySpark (<code>&gt;&gt;&gt;</code>).</td></tr>
+              <tr><td><code>NameError: name 'df' is not defined</code></td><td>Saliste de PySpark y se perdió todo.</td><td>Repite sesión, lectura y vista.</td></tr>
+              <tr><td>Error al leer tras <code>docker stop datanode</code></td><td>El único datanode está apagado.</td><td><code>docker start datanode</code>, espera 20 s.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="highlight" style="margin-top: 18px;">
+          <strong>Líneas que NO son errores:</strong> <code>INFO</code>, <code>WARN</code>, <code>SLF4J</code>,
+          <code>mesg: ttyname failed</code>, el aviso <code>linux/amd64</code> en Mac y <em>Using an existing Spark session</em>.
+          Lo importante casi siempre está en la última línea.
+        </div>
+      </section>
+
+      <section class="card" id="habitos">
+        <h2>Tip #10: Hábitos que te van a servir para siempre</h2>
+        <p class="section-intro">
+          Hadoop, Spark o Hive pueden cambiar de versión o ser reemplazados. Estos hábitos no.
+        </p>
+        <div class="step-list">
+          <div class="step">
+            <div class="step__head"><div class="step__number">1</div><h3 class="step__title">No avances sin tu "Debes ver"</h3></div>
+            <p>Cada paso de las guías tenía un resultado esperado. Un error pequeño en el paso 2 se convierte en un error incomprensible en el paso 9.</p>
+          </div>
+          <div class="step">
+            <div class="step__head"><div class="step__number">2</div><h3 class="step__title">Prueba chico antes de procesar grande</h3></div>
+            <p><code>head -n 20 | mapper | sort | reducer</code> antes del job; <code>LIMIT 10</code> antes de la consulta completa. Fallar en segundos es más barato que fallar en horas.</p>
+          </div>
+          <div class="step">
+            <div class="step__head"><div class="step__number">3</div><h3 class="step__title">Compara contra un resultado conocido</h3></div>
+            <p>Dos herramientas que coinciden, o un conteo que puedes hacer a mano. Sin eso, un número es solo una opinión.</p>
+          </div>
+          <div class="step">
+            <div class="step__head"><div class="step__number">4</div><h3 class="step__title">Escribe comandos que se puedan repetir</h3></div>
+            <p><code>-mkdir -p</code>, <code>-put -f</code>, <code>-rm -r -f</code> antes del job, <code>mode("overwrite")</code>, <code>IF NOT EXISTS</code>. Repetir no debe romper nada.</p>
+          </div>
+          <div class="step">
+            <div class="step__head"><div class="step__number">5</div><h3 class="step__title">Lee el error completo, no solo el color rojo</h3></div>
+            <p>El mensaje casi siempre dice qué pasó: <em>safe mode</em>, <em>already exists</em>, <em>not found</em>. Busca la línea que no es INFO.</p>
+          </div>
+          <div class="step">
+            <div class="step__head"><div class="step__number">6</div><h3 class="step__title">Entiende el dato antes de consultarlo</h3></div>
+            <p>Diccionario de datos, tipos, NULLs y reglas de negocio. El SQL correcto con la regla equivocada da un número limpio y falso.</p>
+          </div>
+          <div class="step">
+            <div class="step__head"><div class="step__number">7</div><h3 class="step__title">Usa la IA como asistente, no como autoridad</h3></div>
+            <p>Dile el contexto exacto (versión de Python, formato del archivo) y verifica su salida. Si no puedes explicar el código, no lo entregues.</p>
+          </div>
+          <div class="step">
+            <div class="step__head"><div class="step__number">8</div><h3 class="step__title">Si lo puedes explicar, lo dominas</h3></div>
+            <p>Explícale a un compañero por qué HDFS parte en bloques, qué hace el shuffle o por qué Hive no copia el CSV. Si te trabas, ahí está lo que falta repasar.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="chuleta">
+        <h2>Chuleta Final: los comandos esenciales</h2>
+        <p class="section-intro">Guárdala. Con esto rehaces cualquier práctica del curso.</p>
+
+        <div class="code-block">
+          <div class="code-block__bar">
+            <span class="code-label">Terminal de tu computadora</span>
+            <button class="copy-btn" type="button" data-copy-target="cmd-pc">Copiar</button>
+          </div>
+          <pre><code id="cmd-pc">docker compose -f docker-compose.week7.yml up --build -d
+docker compose -f docker-compose.week7.yml ps
+docker exec namenode /opt/hadoop-3.2.1/bin/hdfs dfsadmin -safemode wait
+docker exec -it namenode bash
+docker network ls
+docker compose -f docker-compose.week7.yml down</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block__bar">
+            <span class="code-label">Dentro del contenedor namenode</span>
+            <button class="copy-btn" type="button" data-copy-target="cmd-hdfs">Copiar</button>
+          </div>
+          <pre><code id="cmd-hdfs">hdfs dfs -mkdir -p /data
+hdfs dfs -put -f /workshop/archivo.csv /data/
+hdfs dfs -ls -h /data
+hdfs dfs -head /data/archivo.csv
+hdfs dfs -cat /salida/part-00000
+hdfs dfs -rm -r -f /salida
+hdfs fsck /data/archivo.csv -files -blocks
+hdfs dfsadmin -report</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block__bar">
+            <span class="code-label">Dentro del contenedor namenode - jobs</span>
+            <button class="copy-btn" type="button" data-copy-target="cmd-jobs">Copiar</button>
+          </div>
+          <pre><code id="cmd-jobs">hadoop jar /opt/hadoop-3.2.1/share/hadoop/tools/lib/hadoop-streaming-3.2.1.jar -files mapper.py,reducer.py -mapper "python3 mapper.py" -reducer "python3 reducer.py" -input /data/archivo.csv -output /salida
+hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.2.1.jar wordcount /user/root/input /user/root/output</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block__bar">
+            <span class="code-label">Dentro de PySpark</span>
+            <button class="copy-btn" type="button" data-copy-target="cmd-pyspark">Copiar</button>
+          </div>
+          <pre><code id="cmd-pyspark">df = spark.read.option("header", "true").csv("hdfs://namenode:9000/data/archivo.csv")
+df.printSchema()
+df.createOrReplaceTempView("tabla")
+spark.sql("SELECT * FROM tabla LIMIT 10").show(truncate=False)</code></pre>
+        </div>
+
+        <div class="mini-grid" style="margin-top: 18px;">
+          <article class="mini-card">
+            <h3>NameNode (HDFS)</h3>
+            <p><code>http://localhost:9870</code><br>Utilities → Browse the file system.</p>
+          </article>
+          <article class="mini-card">
+            <h3>YARN (jobs)</h3>
+            <p><code>http://localhost:8088</code><br>State FINISHED, FinalStatus SUCCEEDED.</p>
+          </article>
+        </div>
+
+        <div class="highlight" style="margin-top: 18px;">
+          <strong>Último tip:</strong> el clúster de este curso es pequeño, pero el flujo es el mismo de la industria:
+          <em>ingerir → guardar distribuido → procesar → validar → monitorear</em>.
+          Si lo haces bien aquí, sabes hacerlo en cualquier nube. Éxitos.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Semana Final - Tips y resumen del curso de Big Data con Hadoop, HDFS, MapReduce, Spark SQL, Hive y Docker.
+  </footer>
+
+  <script>
+    const copyButtons = document.querySelectorAll(".copy-btn");
+
+    copyButtons.forEach((button) => {
+      button.addEventListener("click", async () => {
+        const targetId = button.getAttribute("data-copy-target");
+        const codeElement = document.getElementById(targetId);
+
+        if (!codeElement) {
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(codeElement.innerText.trim());
+          const previousLabel = button.textContent;
+          button.textContent = "Copiado";
+          setTimeout(() => {
+            button.textContent = previousLabel;
+          }, 1400);
+        } catch (error) {
+          button.textContent = "No se pudo copiar";
+          setTimeout(() => {
+            button.textContent = "Copiar";
+          }, 1800);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
